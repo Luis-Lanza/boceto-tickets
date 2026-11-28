@@ -1,0 +1,936 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdminShell from '../../components/admin/AdminShell.astro';
+---
+
+<Base
+  title="MONACO — Tablero"
+  description="Tablero operativo de la noche: ventas, ingresos y ocupación de la semana."
+>
+  <AdminShell active="tablero">
+    <noscript>
+      <p class="adm-nojs">
+        Necesitás JavaScript para ver el tablero: las ventas y los ingresos de la noche viven en este navegador.
+      </p>
+    </noscript>
+
+    <div class="adm-pagehead">
+      <div>
+        <p class="adm-eyebrow" data-eyebrow>—</p>
+        <h1 class="adm-h1">Tablero</h1>
+        <p class="adm-lede">
+          <span data-door-line>—</span>
+          <span class="t-live"><span class="t-dot" aria-hidden="true"></span>en vivo · <span data-clock>—</span></span>
+        </p>
+      </div>
+      <div class="adm-head-actions">
+        <a class="btn btn-primary" href="/admin/ventas/#vender">Vender en puerta</a>
+        <a class="btn" href="/admin/noches/">Noches y precios</a>
+      </div>
+    </div>
+
+    <section class="t-kpis" aria-label="Indicadores de la noche">
+      <article class="t-kpi accent">
+        <p class="t-k" data-k1-label>Vendidas</p>
+        <p class="t-v"><span data-sold>—</span> <small>/ <span data-cap>—</span></small></p>
+        <p class="t-sub" data-sections>—</p>
+      </article>
+      <article class="t-kpi">
+        <p class="t-k">Recaudado</p>
+        <p class="t-v" data-revenue>—</p>
+        <p class="t-sub"><span class="t-up" data-rate>—</span> cargo por servicio <span data-fee>—</span></p>
+      </article>
+      <article class="t-kpi">
+        <p class="t-k">Ingresados</p>
+        <p class="t-v"><span data-entered>—</span> <small data-entered-pct>—</small></p>
+        <p class="t-sub" data-entered-note>—</p>
+      </article>
+      <article class="t-kpi">
+        <p class="t-k">Ticket promedio</p>
+        <p class="t-v" data-average>—</p>
+        <p class="t-sub" data-orders-note>—</p>
+      </article>
+    </section>
+
+    <div class="t-cols">
+      <section class="card" aria-labelledby="semana-h">
+        <div class="card-head">
+          <h2 id="semana-h">Ocupación de la semana</h2>
+          <p class="meta" data-week-meta>—</p>
+        </div>
+        <div class="t-table-wrap">
+          <table class="t-table">
+            <caption class="sr">Ocupación por noche y sección de la semana en curso</caption>
+            <thead>
+              <tr>
+                <th scope="col">Noche</th>
+                <th scope="col">Básica</th>
+                <th scope="col">VIP</th>
+                <th scope="col">Black</th>
+                <th scope="col" class="t-num">Total</th>
+                <th scope="col" class="t-num">Recaudado</th>
+              </tr>
+            </thead>
+            <tbody data-week></tbody>
+          </table>
+        </div>
+        <div class="t-weekfoot">
+          <span class="t-weekfoot-k">Total de la semana</span>
+          <span data-week-note>—</span>
+          <b data-week-revenue>—</b>
+        </div>
+      </section>
+
+      <div class="t-side">
+        <section class="card" aria-labelledby="alertas-h">
+          <div class="card-head">
+            <h2 id="alertas-h">Requiere tu atención</h2>
+            <p class="meta" data-alert-count>—</p>
+          </div>
+          <div class="t-alerts" data-alerts></div>
+          <p class="t-alerts-empty" data-alerts-empty hidden>Nada pendiente: la semana va en orden.</p>
+        </section>
+
+        <section class="card" aria-labelledby="puerta-h">
+          <div class="card-head">
+            <h2 id="puerta-h">Puerta ahora</h2>
+            <p class="meta" data-door-meta>—</p>
+          </div>
+          <div class="t-door">
+            <div class="t-door-top">
+              <p class="t-door-big"><span data-door-entered>—</span> <small>de <span data-door-sold>—</span></small></p>
+              <p class="t-door-rate" data-door-rate>—</p>
+            </div>
+            <div class="t-track" aria-hidden="true"><i data-door-bar></i></div>
+            <div class="t-legend" data-door-legend></div>
+            <div class="t-door-foot">
+              <span data-door-last>—</span>
+              <span data-door-close>—</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </AdminShell>
+
+  <style is:global>
+    .t-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 10px;
+      color: var(--gold-300);
+      white-space: nowrap;
+    }
+    .t-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--gold-500);
+      box-shadow: 0 0 0 4px rgba(207, 167, 107, 0.16);
+    }
+
+    /* ---------- KPIs ---------- */
+    .t-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .t-kpi {
+      background: var(--monaco-surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-1);
+      padding: 14px 18px;
+      min-width: 0;
+    }
+    .t-kpi.accent {
+      border-color: var(--line-strong);
+      box-shadow: inset 0 0 0 1px rgba(207, 167, 107, 0.06);
+    }
+    .t-k {
+      margin: 0;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+    .t-v {
+      margin: 8px 0 0;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+    .t-v small {
+      margin-left: 5px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0;
+      color: var(--ink-muted);
+    }
+    .t-sub {
+      margin: 6px 0 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+    .t-up {
+      color: var(--gold-300);
+    }
+
+    /* ---------- columnas ---------- */
+    .t-cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .t-side {
+      display: grid;
+      gap: 16px;
+    }
+
+    /* ---------- tabla de la semana ---------- */
+    .t-table-wrap {
+      overflow-x: auto;
+      padding: 6px;
+    }
+    .t-table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+    }
+    .t-table th,
+    .t-table td {
+      text-align: left;
+      padding: 9px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .t-table thead th {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      font-weight: 600;
+      border-bottom: 1px solid var(--line);
+    }
+    .t-table tbody tr {
+      border-bottom: 1px solid rgba(232, 200, 150, 0.07);
+    }
+    .t-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .t-table tbody tr:hover {
+      background: rgba(232, 200, 150, 0.04);
+    }
+    .t-table tbody tr.is-active {
+      background: rgba(207, 167, 107, 0.07);
+      box-shadow: inset 2px 0 0 var(--gold-500);
+    }
+    .t-night {
+      min-width: 136px;
+      font-weight: 400;
+    }
+    .t-nname {
+      font-family: var(--font-display);
+      font-size: 15px;
+      letter-spacing: 0.01em;
+    }
+    .t-ndate {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      letter-spacing: 0;
+      color: var(--ink-dim);
+    }
+    .t-night .chip {
+      margin-top: 5px;
+    }
+    .t-num {
+      text-align: right !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .t-sect {
+      min-width: 92px;
+    }
+    .t-bar {
+      height: 4px;
+      margin-bottom: 5px;
+      overflow: hidden;
+      border-radius: var(--radius-pill);
+      background: rgba(232, 200, 150, 0.12);
+    }
+    .t-bar i {
+      display: block;
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--gold-gradient);
+    }
+    .t-sect.is-full .t-bar i {
+      background: var(--gold-500);
+    }
+    .t-lbl {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .t-lbl b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .t-sect.is-full .t-lbl b {
+      color: var(--gold-300);
+    }
+    .t-total {
+      font-family: var(--font-display);
+      font-size: 15px;
+    }
+    .t-money {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .t-weekfoot {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 11px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--monaco-surface-2);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .t-weekfoot-k {
+      font-size: 10px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+    .t-weekfoot b {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- alertas ---------- */
+    .t-alerts {
+      display: grid;
+    }
+    .t-alert {
+      display: grid;
+      grid-template-columns: 3px 1fr;
+      border-bottom: 1px solid rgba(232, 200, 150, 0.07);
+    }
+    .t-alert:last-child {
+      border-bottom: 0;
+    }
+    .t-edge {
+      background: var(--gold-500);
+    }
+    .t-alert.is-red .t-edge {
+      background: var(--red-500);
+    }
+    .t-alert.is-dim .t-edge {
+      background: var(--ink-dim);
+    }
+    .t-alert-in {
+      padding: 11px 16px 12px;
+    }
+    .t-alert h3 {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .t-alert p {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+    .t-alert-act {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--gold-300);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .t-alert-act:hover {
+      color: var(--gold-100);
+      text-decoration: underline;
+    }
+    .t-alerts-empty {
+      margin: 0;
+      padding: 22px 18px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* ---------- puerta ---------- */
+    .t-door {
+      padding: 13px 18px 15px;
+    }
+    .t-door-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .t-door-big {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-variant-numeric: tabular-nums;
+    }
+    .t-door-big small {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0;
+      color: var(--ink-muted);
+    }
+    .t-door-rate {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--gold-300);
+    }
+    .t-track {
+      height: 6px;
+      margin: 12px 0 9px;
+      overflow: hidden;
+      border-radius: var(--radius-pill);
+      background: rgba(232, 200, 150, 0.12);
+    }
+    .t-track i {
+      display: block;
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--gold-gradient);
+    }
+    .t-legend {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .t-legend div {
+      border-left: 1px solid var(--line);
+      padding-left: 9px;
+      min-width: 0;
+    }
+    .t-legend span {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+    .t-legend b {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .t-door-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--ink-dim);
+    }
+
+    @media (max-width: 1180px) {
+      .t-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 1080px) {
+      .t-cols {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 560px) {
+      .t-kpis {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .t-v {
+        font-size: 25px;
+      }
+      .t-door-big {
+        font-size: 26px;
+      }
+      .t-live {
+        display: block;
+        margin: 6px 0 0;
+      }
+      .t-weekfoot {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+
+  <script>
+    import { load, formatMoney, formatHour, ordersOf } from '../../lib/store.ts';
+    import { activeNight } from '../../lib/catalog.ts';
+    import { capacityTotal, revenueFor, soldFor, soldTotal } from '../../lib/orders.ts';
+
+    const now = new Date();
+    const catalog = load();
+    const night = activeNight(catalog.nights);
+
+    const weekdayFmt = new Intl.DateTimeFormat('es-AR', { weekday: 'long' });
+    const monthFmt = new Intl.DateTimeFormat('es-AR', { month: 'long' });
+
+    function capital(word) {
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    }
+
+    function isoOf(day) {
+      return (
+        day.getFullYear() +
+        '-' +
+        String(day.getMonth() + 1).padStart(2, '0') +
+        '-' +
+        String(day.getDate()).padStart(2, '0')
+      );
+    }
+
+    const todayKey = isoOf(now);
+
+    function dateOf(n) {
+      return new Date(n.dateISO + 'T00:00:00');
+    }
+
+    function longDate(n) {
+      const date = dateOf(n);
+      return capital(weekdayFmt.format(date)) + ' ' + date.getDate() + ' de ' + monthFmt.format(date);
+    }
+
+    function clock(day) {
+      return (
+        String(day.getHours()).padStart(2, '0') + ':' + String(day.getMinutes()).padStart(2, '0')
+      );
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function setText(selector, value) {
+      const node = document.querySelector(selector);
+      if (node) node.textContent = value;
+    }
+
+    function chip(kind, text) {
+      const node = el('span', 'chip ' + kind);
+      const dot = el('span', 'dot');
+      dot.setAttribute('aria-hidden', 'true');
+      node.appendChild(dot);
+      node.appendChild(document.createTextNode(text));
+      return node;
+    }
+
+    function enteredFor(nightId, sectionId) {
+      return ordersOf(catalog, nightId)
+        .filter(function (order) {
+          return (
+            order.sectionId === sectionId && order.status === 'approved' && order.checkInAt !== null
+          );
+        })
+        .reduce(function (sum, order) {
+          return sum + order.qty;
+        }, 0);
+    }
+
+    function enteredTotal(nightId) {
+      return ordersOf(catalog, nightId)
+        .filter(function (order) {
+          return order.status === 'approved' && order.checkInAt !== null;
+        })
+        .reduce(function (sum, order) {
+          return sum + order.qty;
+        }, 0);
+    }
+
+    function doorOpen(n) {
+      return now >= new Date(n.dateISO + 'T' + n.doorOpens + ':00');
+    }
+
+    function doorLine(n) {
+      if (doorOpen(n)) return 'Puerta abierta desde ' + n.doorOpens;
+      if (n.dateISO === todayKey) return 'Abre hoy a las ' + n.doorOpens;
+      const date = dateOf(n);
+      return 'Abre el ' + weekdayFmt.format(date) + ' ' + date.getDate() + ' a las ' + n.doorOpens;
+    }
+
+    function soldOutSection(n) {
+      return (
+        n.sections.find(function (section) {
+          return soldFor(catalog, n.id, section.id) >= section.capacity;
+        }) || null
+      );
+    }
+
+    function nightChip(n) {
+      if (n.state === 'paused') return chip('chip-stop', 'Venta pausada');
+      if (night && n.id === night.id) {
+        return chip('chip-ok', doorOpen(n) ? 'Puerta abierta' : 'Venta abierta');
+      }
+      const full = soldOutSection(n);
+      if (full) return chip('chip-warn', full.name + ' agotada');
+      return chip('chip-ok', 'Vendiendo');
+    }
+
+    function renderHead() {
+      if (!night) {
+        setText('[data-eyebrow]', 'Sin noches publicadas');
+        setText('[data-door-line]', 'No hay funciones cargadas en la semana.');
+        return;
+      }
+      setText('[data-eyebrow]', longDate(night));
+      setText('[data-door-line]', doorLine(night));
+      setText('[data-clock]', clock(now));
+    }
+
+    function renderKpis() {
+      if (!night) return;
+      const sold = soldTotal(catalog, night.id);
+      const capacity = capacityTotal(night);
+      const revenue = revenueFor(catalog, night.id);
+      const fee = Math.round(revenue * catalog.serviceFeeRate);
+      const entered = enteredTotal(night.id);
+      const orders = ordersOf(catalog, night.id);
+      const isToday = night.dateISO === todayKey;
+
+      setText('[data-k1-label]', isToday ? 'Vendidas para hoy' : 'Vendidas para el ' + night.name.toLowerCase());
+      setText('[data-sold]', String(sold));
+      setText('[data-cap]', String(capacity));
+      setText(
+        '[data-sections]',
+        night.sections
+          .map(function (section) {
+            return section.name + ' ' + soldFor(catalog, night.id, section.id);
+          })
+          .join(' · ')
+      );
+
+      setText('[data-revenue]', formatMoney(revenue));
+      setText('[data-rate]', Math.round(catalog.serviceFeeRate * 100) + '%');
+      setText('[data-fee]', formatMoney(fee));
+
+      setText('[data-entered]', String(entered));
+      setText('[data-entered-pct]', sold > 0 ? Math.round((entered / sold) * 100) + '%' : '0%');
+      const entries = orders
+        .filter(function (order) {
+          return order.checkInAt !== null;
+        })
+        .map(function (order) {
+          return order.checkInAt;
+        })
+        .sort();
+      const lastEntry = entries.length > 0 ? entries[entries.length - 1] : null;
+      setText(
+        '[data-entered-note]',
+        lastEntry ? 'Último ingreso ' + formatHour(lastEntry) : 'Sin ingresos registrados'
+      );
+
+      setText('[data-average]', formatMoney(sold > 0 ? revenue / sold : 0));
+      setText(
+        '[data-orders-note]',
+        orders.length > 0
+          ? orders.length +
+              (orders.length === 1 ? ' compra · ' : ' compras · ') +
+              (sold / orders.length).toFixed(1).replace('.', ',') +
+              ' entradas por compra'
+          : 'Venta online y en puerta'
+      );
+    }
+
+    function renderWeek() {
+      const body = document.querySelector('[data-week]');
+      if (!body) return;
+
+      let weekSold = 0;
+      let weekCapacity = 0;
+      let weekRevenue = 0;
+
+      for (const n of catalog.nights) {
+        const sold = soldTotal(catalog, n.id);
+        const capacity = capacityTotal(n);
+        const revenue = revenueFor(catalog, n.id);
+        weekSold += sold;
+        weekCapacity += capacity;
+        weekRevenue += revenue;
+
+        const row = el('tr');
+        if (night && n.id === night.id) row.className = 'is-active';
+
+        const head = el('th', 't-night');
+        head.scope = 'row';
+        head.appendChild(el('span', 't-nname', n.name));
+        head.appendChild(
+          el('span', 't-ndate', n.dateISO === todayKey ? n.label + ' · hoy' : n.label)
+        );
+        head.appendChild(nightChip(n));
+        row.appendChild(head);
+
+        n.sections.forEach(function (section) {
+          const sectionSold = soldFor(catalog, n.id, section.id);
+          const percent =
+            section.capacity === 0
+              ? 0
+              : Math.min(100, Math.round((sectionSold / section.capacity) * 100));
+          const cell = el('td', 't-sect' + (sectionSold >= section.capacity ? ' is-full' : ''));
+          const bar = el('div', 't-bar');
+          bar.setAttribute('aria-hidden', 'true');
+          const fill = el('i');
+          fill.style.width = percent + '%';
+          bar.appendChild(fill);
+          cell.appendChild(bar);
+          const label = el('span', 't-lbl');
+          label.appendChild(el('b', null, String(sectionSold)));
+          label.appendChild(el('span', null, '/' + section.capacity));
+          cell.appendChild(label);
+          row.appendChild(cell);
+        });
+
+        row.appendChild(el('td', 't-num t-total', String(sold)));
+        row.appendChild(el('td', 't-num t-money', formatMoney(revenue)));
+        body.appendChild(row);
+      }
+
+      setText(
+        '[data-week-meta]',
+        weekSold +
+          ' de ' +
+          weekCapacity +
+          ' lugares · ' +
+          (weekCapacity > 0 ? Math.round((weekSold / weekCapacity) * 100) : 0) +
+          '%'
+      );
+      setText('[data-week-note]', weekSold + ' de ' + weekCapacity + ' lugares vendidos');
+      setText('[data-week-revenue]', formatMoney(weekRevenue));
+    }
+
+    function alertsOf() {
+      const list = [];
+      if (!night) return list;
+
+      const pending = ordersOf(catalog, night.id).filter(function (order) {
+        return order.status === 'pending';
+      });
+      if (pending.length > 0) {
+        const order = pending[0];
+        const section = night.sections.find(function (candidate) {
+          return candidate.id === order.sectionId;
+        });
+        list.push({
+          tone: 'is-red',
+          title: 'Pago pendiente · ' + order.code,
+          chipKind: 'chip-stop',
+          chipText: 'Sin acreditar',
+          body:
+            order.qty +
+            ' ' +
+            (section ? section.name : '—') +
+            ' · ' +
+            formatMoney(order.total) +
+            '. Mercado Pago todavía no confirmó el cobro: la entrada no vale hasta que acredite.',
+          action: 'Ver la orden',
+          href: '/admin/ventas/?q=' + encodeURIComponent(order.code)
+        });
+      }
+
+      catalog.nights.forEach(function (n) {
+        const full = soldOutSection(n);
+        if (full && list.length < 3) {
+          const date = dateOf(n);
+          list.push({
+            tone: '',
+            title: full.name + ' agotada el ' + weekdayFmt.format(date) + ' ' + date.getDate(),
+            chipKind: 'chip-warn',
+            chipText: 'Sin cupo',
+            body:
+              soldFor(catalog, n.id, full.id) +
+              ' de ' +
+              full.capacity +
+              ' vendidas. Podés mover lugares desde otra sección de la noche o pausar la venta.',
+            action: 'Editar la noche',
+            href: '/admin/noches/?noche=' + n.id
+          });
+        }
+      });
+
+      catalog.nights.forEach(function (n) {
+        if (list.length >= 3) return;
+        if (n.state === 'paused') {
+          list.push({
+            tone: 'is-dim',
+            title: 'Venta pausada el ' + n.name.toLowerCase(),
+            chipKind: 'chip-off',
+            chipText: 'Pausada',
+            body: 'La venta online de esa noche está cerrada. Reabrí la venta cuando quieras volver a vender.',
+            action: 'Abrir la noche',
+            href: '/admin/noches/?noche=' + n.id
+          });
+          return;
+        }
+        const off = n.sections.find(function (section) {
+          return !section.selling;
+        });
+        if (off) {
+          list.push({
+            tone: 'is-dim',
+            title: off.name + ' no se vende el ' + n.name.toLowerCase(),
+            chipKind: 'chip-off',
+            chipText: 'Cerrada',
+            body:
+              'Quedan ' +
+              Math.max(0, off.capacity - soldFor(catalog, n.id, off.id)) +
+              ' lugares de esa sección sin salida. Volvé a habilitarla si querés venderlos.',
+            action: 'Editar la noche',
+            href: '/admin/noches/?noche=' + n.id
+          });
+        }
+      });
+
+      return list;
+    }
+
+    function renderAlerts() {
+      const box = document.querySelector('[data-alerts]');
+      const empty = document.querySelector('[data-alerts-empty]');
+      if (!box || !empty) return;
+      const list = alertsOf();
+      box.textContent = '';
+
+      list.forEach(function (item) {
+        const article = el('article', 't-alert' + (item.tone ? ' ' + item.tone : ''));
+        const edge = el('div', 't-edge');
+        edge.setAttribute('aria-hidden', 'true');
+        const inside = el('div', 't-alert-in');
+        const title = el('h3', null, item.title);
+        title.appendChild(chip(item.chipKind, item.chipText));
+        inside.appendChild(title);
+        inside.appendChild(el('p', null, item.body));
+        const action = el('a', 't-alert-act', item.action);
+        action.href = item.href;
+        action.appendChild(
+          svgArrow()
+        );
+        inside.appendChild(action);
+        article.appendChild(edge);
+        article.appendChild(inside);
+        box.appendChild(article);
+      });
+
+      empty.hidden = list.length > 0;
+      setText(
+        '[data-alert-count]',
+        list.length === 0
+          ? 'Sin pendientes'
+          : list.length + (list.length === 1 ? ' pendiente' : ' pendientes')
+      );
+    }
+
+    function svgArrow() {
+      const wrap = document.createElement('span');
+      wrap.innerHTML =
+        '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6h7M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.3"/></svg>';
+      const svg = wrap.firstElementChild;
+      if (svg) {
+        svg.setAttribute('focusable', 'false');
+        return svg;
+      }
+      return document.createTextNode('');
+    }
+
+    function renderDoor() {
+      if (!night) return;
+      const sold = soldTotal(catalog, night.id);
+      const entered = enteredTotal(night.id);
+      const percent = sold > 0 ? Math.round((entered / sold) * 100) : 0;
+
+      setText('[data-door-entered]', String(entered));
+      setText('[data-door-sold]', String(sold));
+      setText('[data-door-rate]', percent + '% adentro');
+      const bar = document.querySelector('[data-door-bar]');
+      if (bar) bar.style.width = percent + '%';
+      setText(
+        '[data-door-meta]',
+        'Puerta 1 · ' +
+          entered +
+          (entered === 1 ? ' ingreso' : ' ingresos')
+      );
+
+      const legend = document.querySelector('[data-door-legend]');
+      if (legend) {
+        legend.textContent = '';
+        night.sections.forEach(function (section) {
+          const box = el('div');
+          box.appendChild(el('span', null, section.name));
+          box.appendChild(
+            el(
+              'b',
+              null,
+              enteredFor(night.id, section.id) + '/' + soldFor(catalog, night.id, section.id)
+            )
+          );
+          legend.appendChild(box);
+        });
+      }
+
+      const entries = ordersOf(catalog, night.id)
+        .filter(function (order) {
+          return order.status === 'approved' && order.checkInAt !== null;
+        })
+        .sort(function (a, b) {
+          return (a.checkInAt || '').localeCompare(b.checkInAt || '');
+        });
+      const last = entries.length > 0 ? entries[entries.length - 1] : null;
+      setText(
+        '[data-door-last]',
+        last ? 'Último ingreso ' + formatHour(last.checkInAt) + ' · ' + last.token : 'Sin ingresos registrados'
+      );
+      setText('[data-door-close]', 'Venta online hasta ' + night.salesClose);
+    }
+
+    renderHead();
+    renderKpis();
+    renderWeek();
+    renderAlerts();
+    renderDoor();
+
+    const clockEl = document.querySelector('[data-clock]');
+    if (clockEl) {
+      window.setInterval(function () {
+        clockEl.textContent = clock(new Date());
+      }, 30000);
+    }
+  </script>
+</Base>

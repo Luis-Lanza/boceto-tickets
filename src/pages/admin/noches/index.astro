@@ -1,0 +1,984 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AdminShell from '../../../components/admin/AdminShell.astro';
+---
+
+<Base
+  title="MONACO — Noches y precios"
+  description="Edición de precios, cupos, tope por compra y estado de venta de cada noche."
+>
+  <AdminShell active="noches">
+    <noscript>
+      <p class="adm-nojs">
+        Necesitás JavaScript para editar las noches: los precios y los cupos viven en este navegador.
+      </p>
+    </noscript>
+
+    <div class="adm-pagehead">
+      <div>
+        <p class="adm-eyebrow" data-week-label>—</p>
+        <h1 class="adm-h1">Noches y precios</h1>
+        <p class="adm-lede">
+          Cambiá precio, cupo y estado de venta de cada noche. El precio aplica sólo a ventas nuevas.
+        </p>
+      </div>
+    </div>
+
+    <div class="n-cols">
+      <section class="card" aria-labelledby="noches-h">
+        <div class="card-head">
+          <h2 id="noches-h">Noches</h2>
+          <p class="meta" data-open-count>—</p>
+        </div>
+        <div class="n-picker" data-night-list></div>
+        <div class="n-picker-foot">
+          <span data-picker-note>—</span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="editor-h">
+        <div class="n-editor-head">
+          <div>
+            <h2 id="editor-h" data-editor-title>—</h2>
+            <p class="n-editor-sub" data-editor-sub>—</p>
+          </div>
+          <div class="n-editor-actions">
+            <span data-editor-state></span>
+            <button class="btn n-btn-compact" type="button" data-toggle-sale disabled>—</button>
+          </div>
+        </div>
+
+        <div class="n-sections">
+          <div class="n-sec-head" aria-hidden="true">
+            <span>Sección</span><span>Precio</span><span>Cupo</span><span>Vendidas</span><span>Disponibles</span>
+          </div>
+          <div data-sec-rows></div>
+        </div>
+
+        <div class="n-settings">
+          <div class="n-setting">
+            <p class="n-k">Tope por compra</p>
+            <select data-limit aria-label="Tope de entradas por compra">
+              <option value="4">4</option>
+              <option value="6">6</option>
+              <option value="8">8</option>
+              <option value="10">10</option>
+            </select>
+            <p class="n-hint">Por orden y por sección.</p>
+          </div>
+          <div class="n-setting">
+            <p class="n-k">Cargo por servicio</p>
+            <p class="n-v n-v-display" data-fee-rate>—</p>
+            <p class="n-hint">Se suma al precio y se muestra antes de pagar.</p>
+          </div>
+          <div class="n-setting">
+            <p class="n-k">Apertura de puerta</p>
+            <p class="n-v" data-door-opens>—</p>
+            <p class="n-hint">El escaneo sólo acepta desde acá.</p>
+          </div>
+          <div class="n-setting">
+            <p class="n-k">Cierre de venta online</p>
+            <p class="n-v" data-sales-close>—</p>
+            <p class="n-hint">Después se vende sólo en puerta.</p>
+          </div>
+        </div>
+
+        <div class="n-editor-foot">
+          <p class="n-dirty" data-dirty>
+            <span class="n-dirty-dot" aria-hidden="true"></span>
+            <span data-dirty-text>Sin cambios</span>
+          </p>
+          <div class="n-editor-buttons">
+            <button class="btn n-btn-compact" type="button" data-discard disabled>Descartar</button>
+            <button class="btn btn-primary n-btn-compact" type="button" data-save disabled>Guardar cambios</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="n-note">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.4" stroke="currentColor"></circle>
+        <path d="M8 4.8v4M8 11.2h.01" stroke="currentColor" stroke-width="1.4"></path>
+      </svg>
+      <span>
+        <b>Las entradas ya emitidas conservan su precio y su sección.</b>
+        Bajar el cupo por debajo de lo vendido no está permitido; si la noche ya no se vende, usá
+        <b>Pausar venta</b> en lugar de tocar los cupos.
+      </span>
+    </p>
+
+    <p class="sr" role="status" data-live></p>
+  </AdminShell>
+
+  <style is:global>
+    .n-cols {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* ---------- selector de noches ---------- */
+    .n-picker {
+      padding: 6px;
+      display: grid;
+      gap: 2px;
+    }
+    .n-pick {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 10px;
+      align-items: center;
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-1);
+      background: none;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .n-pick:hover {
+      background: rgba(232, 200, 150, 0.05);
+    }
+    .n-pick[aria-pressed='true'] {
+      background: rgba(207, 167, 107, 0.09);
+      border-color: var(--line-strong);
+      box-shadow: inset 2px 0 0 var(--gold-500);
+    }
+    .n-pick-name {
+      font-family: var(--font-display);
+      font-size: 15px;
+    }
+    .n-pick-date {
+      font-size: 11px;
+      color: var(--ink-dim);
+    }
+    .n-pick-num,
+    .n-pick-state {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .n-pick-bar {
+      grid-column: 1 / -1;
+      height: 3px;
+      margin-top: 6px;
+      overflow: hidden;
+      border-radius: var(--radius-pill);
+      background: rgba(232, 200, 150, 0.12);
+    }
+    .n-pick-bar i {
+      display: block;
+      height: 100%;
+      background: var(--gold-gradient);
+    }
+    .n-picker-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--ink-dim);
+    }
+
+    /* ---------- editor ---------- */
+    .n-editor-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .n-editor-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 500;
+    }
+    .n-editor-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .n-editor-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .n-btn-compact {
+      min-height: 38px;
+      height: 38px;
+      padding: 0 14px;
+      font-size: 11.5px;
+    }
+
+    /* ---------- secciones ---------- */
+    .n-sections {
+      border-bottom: 1px solid var(--line);
+    }
+    .n-sec-head,
+    .n-row {
+      display: grid;
+      grid-template-columns: minmax(170px, 1.4fr) 140px 118px 92px 104px;
+      gap: 14px;
+      align-items: start;
+      padding: 12px 18px;
+    }
+    .n-sec-head {
+      align-items: center;
+      padding-top: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      font-weight: 600;
+    }
+    .n-row {
+      border-bottom: 1px solid rgba(232, 200, 150, 0.07);
+    }
+    .n-row:last-child {
+      border-bottom: 0;
+    }
+    .n-row.is-off {
+      opacity: 0.6;
+    }
+    .n-row > * {
+      min-width: 0;
+    }
+    .n-sec-id b {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .n-sec-id > span:not(.n-cell-k) {
+      display: block;
+      margin-top: 1px;
+      font-size: 11px;
+      color: var(--ink-dim);
+    }
+    .n-cell-k {
+      display: none;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      margin-bottom: 4px;
+    }
+    .n-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .n-pre {
+      position: absolute;
+      left: 10px;
+      font-size: 12px;
+      color: var(--ink-dim);
+      pointer-events: none;
+    }
+    .n-field input {
+      padding-left: 22px;
+    }
+    .n-money {
+      font-variant-numeric: tabular-nums;
+    }
+    .n-sold,
+    .n-avail {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .n-sold b,
+    .n-avail b {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .n-sold b {
+      color: var(--ink);
+    }
+    .n-avail b {
+      color: var(--gold-300);
+    }
+    .n-avail b.is-zero {
+      color: var(--red-400);
+    }
+    .n-row .err {
+      display: block;
+      font-size: 10.5px;
+      margin-top: 5px;
+    }
+    .n-row .err[hidden] {
+      display: none;
+    }
+
+    .n-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .n-rail {
+      position: relative;
+      flex: none;
+      width: 34px;
+      height: 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-1);
+      background: var(--monaco-black-warm);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .n-rail i {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 1px;
+      background: var(--ink-dim);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .n-switch[aria-checked='true'] {
+      color: var(--ink);
+    }
+    .n-switch[aria-checked='true'] .n-rail {
+      background: rgba(207, 167, 107, 0.18);
+      border-color: var(--gold-500);
+    }
+    .n-switch[aria-checked='true'] .n-rail i {
+      transform: translateX(16px);
+      background: var(--gold-300);
+    }
+
+    /* ---------- ajustes de la noche ---------- */
+    .n-settings {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      padding: 16px 18px;
+    }
+    .n-setting {
+      min-width: 0;
+    }
+    .n-k {
+      margin: 0 0 6px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+    .n-v {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .n-v-display {
+      font-family: var(--font-display);
+      font-size: 17px;
+    }
+    .n-setting select {
+      height: 38px;
+      font-size: 13px;
+      padding: 0 8px;
+    }
+    .n-hint {
+      margin: 5px 0 0;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--ink-dim);
+    }
+
+    /* ---------- pie del editor ---------- */
+    .n-editor-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--monaco-surface-2);
+    }
+    .n-dirty {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .n-dirty-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--gold-500);
+    }
+    .n-dirty.is-clean .n-dirty-dot {
+      background: var(--ink-dim);
+    }
+    .n-editor-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ---------- nota ---------- */
+    .n-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-1);
+      background: rgba(207, 167, 107, 0.05);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+    .n-note svg {
+      flex: none;
+      margin-top: 1px;
+      color: var(--gold-500);
+    }
+    .n-note b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    @media (max-width: 1180px) {
+      .n-cols {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .n-picker {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 900px) {
+      .n-settings {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 780px) {
+      .n-sec-head {
+        display: none;
+      }
+      .n-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 14px 16px;
+      }
+      .n-sec-id {
+        grid-column: 1 / -1;
+      }
+      .n-sec-id .n-cell-k {
+        display: none;
+      }
+      .n-cell-k {
+        display: block;
+      }
+      .n-sold,
+      .n-avail {
+        display: block;
+      }
+      .n-editor-head,
+      .n-settings,
+      .n-editor-foot {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .n-editor-buttons {
+        width: 100%;
+      }
+      .n-editor-buttons .btn {
+        flex: 1 1 auto;
+      }
+    }
+    @media (max-width: 520px) {
+      .n-picker {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .n-settings {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+
+  <script>
+    import { load, update, formatMoney } from '../../../lib/store.ts';
+    import { activeNight } from '../../../lib/catalog.ts';
+    import { capacityTotal, soldFor, soldTotal, validateCapacity } from '../../../lib/orders.ts';
+
+    let catalog = load();
+    let draft = null;
+    let pristine = '';
+    let index = 0;
+
+    const els = {
+      list: document.querySelector('[data-night-list]'),
+      openCount: document.querySelector('[data-open-count]'),
+      pickerNote: document.querySelector('[data-picker-note]'),
+      title: document.querySelector('[data-editor-title]'),
+      sub: document.querySelector('[data-editor-sub]'),
+      state: document.querySelector('[data-editor-state]'),
+      toggle: document.querySelector('[data-toggle-sale]'),
+      rows: document.querySelector('[data-sec-rows]'),
+      limit: document.querySelector('[data-limit]'),
+      feeRate: document.querySelector('[data-fee-rate]'),
+      doorOpens: document.querySelector('[data-door-opens]'),
+      salesClose: document.querySelector('[data-sales-close]'),
+      dirty: document.querySelector('[data-dirty]'),
+      dirtyText: document.querySelector('[data-dirty-text]'),
+      discard: document.querySelector('[data-discard]'),
+      save: document.querySelector('[data-save]'),
+      live: document.querySelector('[data-live]')
+    };
+
+    const monthFmt = new Intl.DateTimeFormat('es-AR', { month: 'long' });
+    const weekLabelEl = document.querySelector('[data-week-label]');
+    const refs = [];
+
+    function clone(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function setText(node, value) {
+      if (node) node.textContent = value;
+    }
+
+    function chip(kind, text) {
+      const node = el('span', 'chip ' + kind);
+      const dot = el('span', 'dot');
+      dot.setAttribute('aria-hidden', 'true');
+      node.appendChild(dot);
+      node.appendChild(document.createTextNode(text));
+      return node;
+    }
+
+    function todayKey() {
+      const now = new Date();
+      return (
+        now.getFullYear() +
+        '-' +
+        String(now.getMonth() + 1).padStart(2, '0') +
+        '-' +
+        String(now.getDate()).padStart(2, '0')
+      );
+    }
+
+    function isDirty() {
+      return draft !== null && JSON.stringify(draft) !== pristine;
+    }
+
+    function blockedSections() {
+      return draft.sections.filter(function (section) {
+        return !validateCapacity(catalog, draft.id, section.id, section.capacity).ok;
+      });
+    }
+
+    function draftTotals() {
+      let sold = 0;
+      let capacity = 0;
+      let revenue = 0;
+      draft.sections.forEach(function (section) {
+        const sectionSold = soldFor(catalog, draft.id, section.id);
+        sold += sectionSold;
+        capacity += section.capacity;
+        revenue += sectionSold * section.price;
+      });
+      return { sold: sold, capacity: capacity, revenue: revenue };
+    }
+
+    function weekLabel() {
+      if (catalog.nights.length === 0) return 'Sin noches publicadas';
+      const first = new Date(catalog.nights[0].dateISO + 'T00:00:00');
+      const last = new Date(catalog.nights[catalog.nights.length - 1].dateISO + 'T00:00:00');
+      if (first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear()) {
+        return (
+          'Semana del ' +
+          first.getDate() +
+          ' al ' +
+          last.getDate() +
+          ' de ' +
+          monthFmt.format(last)
+        );
+      }
+      return (
+        'Semana del ' +
+        first.getDate() +
+        ' de ' +
+        monthFmt.format(first) +
+        ' al ' +
+        last.getDate() +
+        ' de ' +
+        monthFmt.format(last)
+      );
+    }
+
+    function renderList() {
+      if (!els.list) return;
+      const today = todayKey();
+      els.list.textContent = '';
+
+      catalog.nights.forEach(function (night, position) {
+        const sold = soldTotal(catalog, night.id);
+        const capacity = capacityTotal(night);
+        const percent = capacity > 0 ? Math.round((sold / capacity) * 100) : 0;
+
+        const button = el('button', 'n-pick');
+        button.type = 'button';
+        button.setAttribute('aria-pressed', position === index ? 'true' : 'false');
+        button.appendChild(el('span', 'n-pick-name', night.name));
+        button.appendChild(el('span', 'n-pick-num', sold + '/' + capacity));
+        button.appendChild(
+          el('span', 'n-pick-date', night.dateISO === today ? night.label + ' · hoy' : night.label)
+        );
+        button.appendChild(
+          el('span', 'n-pick-state', night.state === 'open' ? 'Vendiendo' : 'Pausada')
+        );
+        const bar = el('span', 'n-pick-bar');
+        bar.setAttribute('aria-hidden', 'true');
+        const fill = el('i');
+        fill.style.width = percent + '%';
+        bar.appendChild(fill);
+        button.appendChild(bar);
+        button.addEventListener('click', function () {
+          selectNight(position);
+        });
+        els.list.appendChild(button);
+      });
+
+      const open = catalog.nights.filter(function (night) {
+        return night.state === 'open';
+      }).length;
+      setText(els.openCount, open + (open === 1 ? ' abierta' : ' abiertas'));
+
+      let sold = 0;
+      let capacity = 0;
+      catalog.nights.forEach(function (night) {
+        sold += soldTotal(catalog, night.id);
+        capacity += capacityTotal(night);
+      });
+      setText(els.pickerNote, sold + ' de ' + capacity + ' vendidas');
+    }
+
+    function buildRow(section, position) {
+      const sold = soldFor(catalog, draft.id, section.id);
+      const row = el('div', 'n-row');
+
+      const identity = el('div', 'n-sec-id');
+      identity.appendChild(el('b', null, section.name));
+      identity.appendChild(el('span', null, section.blurb));
+
+      const sw = el('button', 'n-switch');
+      sw.type = 'button';
+      sw.setAttribute('role', 'switch');
+      sw.setAttribute('aria-checked', section.selling ? 'true' : 'false');
+      sw.setAttribute('aria-label', 'Vender ' + section.name);
+      const rail = el('span', 'n-rail');
+      rail.setAttribute('aria-hidden', 'true');
+      rail.appendChild(el('i'));
+      sw.appendChild(rail);
+      const swText = el('span', null, section.selling ? 'Se vende' : 'No se vende');
+      sw.appendChild(swText);
+      sw.addEventListener('click', function () {
+        section.selling = !section.selling;
+        refresh();
+      });
+      identity.appendChild(sw);
+      row.appendChild(identity);
+
+      const priceCell = el('div');
+      priceCell.appendChild(el('span', 'n-cell-k', 'Precio'));
+      const field = el('div', 'n-field');
+      const pre = el('span', 'n-pre', '$');
+      pre.setAttribute('aria-hidden', 'true');
+      const price = document.createElement('input');
+      price.type = 'text';
+      price.inputMode = 'numeric';
+      price.className = 'n-money';
+      price.value = formatMoney(section.price);
+      price.autocomplete = 'off';
+      price.setAttribute('aria-label', 'Precio de ' + section.name);
+      price.addEventListener('input', function () {
+        section.price = Math.max(0, Number(price.value.replace(/[^0-9]/g, '')) || 0);
+        refresh();
+      });
+      price.addEventListener('blur', function () {
+        price.value = formatMoney(section.price);
+      });
+      field.appendChild(pre);
+      field.appendChild(price);
+      priceCell.appendChild(field);
+      row.appendChild(priceCell);
+
+      const capCell = el('div');
+      capCell.appendChild(el('span', 'n-cell-k', 'Cupo'));
+      const cap = document.createElement('input');
+      cap.type = 'number';
+      cap.min = '0';
+      cap.step = '10';
+      cap.value = String(section.capacity);
+      cap.setAttribute('aria-label', 'Cupo de ' + section.name);
+      const err = el('span', 'err');
+      err.id = 'n-err-' + section.id;
+      err.hidden = true;
+      cap.addEventListener('input', function () {
+        section.capacity = Math.max(0, Math.floor(Number(cap.value) || 0));
+        refresh();
+      });
+      capCell.appendChild(cap);
+      capCell.appendChild(err);
+      row.appendChild(capCell);
+
+      const soldCell = el('div', 'n-sold');
+      soldCell.appendChild(el('span', 'n-cell-k', 'Vendidas'));
+      soldCell.appendChild(el('b', null, String(sold)));
+      row.appendChild(soldCell);
+
+      const availCell = el('div', 'n-avail');
+      availCell.appendChild(el('span', 'n-cell-k', 'Disponibles'));
+      const avail = el('b', null, String(Math.max(0, section.capacity - sold)));
+      availCell.appendChild(avail);
+      row.appendChild(availCell);
+
+      refs.push({
+        position: position,
+        section: section,
+        row: row,
+        sw: sw,
+        swText: swText,
+        price: price,
+        cap: cap,
+        err: err,
+        avail: avail,
+        sold: sold
+      });
+      return row;
+    }
+
+    function renderEditor() {
+      if (!draft) return;
+      refs.length = 0;
+      setText(els.title, draft.name + ' ' + draft.label);
+      els.limit.value = String(draft.limitPerOrder);
+      setText(els.feeRate, Math.round(catalog.serviceFeeRate * 100) + '%');
+      setText(els.doorOpens, draft.doorOpens);
+      setText(els.salesClose, draft.salesClose);
+
+      els.rows.textContent = '';
+      draft.sections.forEach(function (section, position) {
+        els.rows.appendChild(buildRow(section, position));
+      });
+
+      refresh();
+    }
+
+    function refresh() {
+      if (!draft) return;
+
+      const totals = draftTotals();
+      setText(
+        els.sub,
+        totals.sold +
+          ' de ' +
+          totals.capacity +
+          ' vendidas · ' +
+          formatMoney(totals.revenue) +
+          ' en entradas'
+      );
+
+      els.state.textContent = '';
+      els.state.appendChild(
+        draft.state === 'open' ? chip('chip-ok', 'Venta abierta') : chip('chip-stop', 'Venta pausada')
+      );
+      els.toggle.textContent = draft.state === 'open' ? 'Pausar venta' : 'Reabrir venta';
+
+      const invalid = [];
+
+      refs.forEach(function (item) {
+        const remaining = item.section.capacity - item.sold;
+        const check = validateCapacity(
+          catalog,
+          draft.id,
+          item.section.id,
+          item.section.capacity
+        );
+        const invalidCap = !check.ok;
+
+        item.row.classList.toggle('is-off', !item.section.selling);
+        item.sw.setAttribute('aria-checked', item.section.selling ? 'true' : 'false');
+        item.swText.textContent = item.section.selling ? 'Se vende' : 'No se vende';
+        item.avail.textContent = String(remaining);
+        item.avail.classList.toggle('is-zero', remaining <= 0);
+
+        item.cap.setAttribute('aria-invalid', invalidCap ? 'true' : 'false');
+        if (invalidCap) {
+          item.err.hidden = false;
+          item.err.textContent =
+            'Menor a las ' + (check.sold !== undefined ? check.sold : item.sold) + ' ya vendidas';
+          item.cap.setAttribute('aria-describedby', item.err.id);
+          invalid.push(item.section.name);
+        } else {
+          item.err.hidden = true;
+          item.err.textContent = '';
+          item.cap.removeAttribute('aria-describedby');
+        }
+      });
+
+      const dirty = isDirty();
+      els.dirty.classList.toggle('is-clean', !dirty);
+      els.save.disabled = !dirty || invalid.length > 0;
+      els.discard.disabled = !dirty;
+      setText(
+        els.dirtyText,
+        invalid.length > 0
+          ? 'Revisá los cupos marcados'
+          : dirty
+            ? 'Cambios sin guardar'
+            : 'Sin cambios'
+      );
+    }
+
+    function selectNight(position) {
+      if (draft && isDirty()) {
+        const confirmed = window.confirm(
+          'Hay cambios sin guardar en esta noche. ¿Descartarlos?'
+        );
+        if (!confirmed) return;
+      }
+      index = position;
+      draft = clone(catalog.nights[position]);
+      pristine = JSON.stringify(draft);
+      renderList();
+      renderEditor();
+    }
+
+    function announce(message) {
+      setText(els.live, message);
+    }
+
+    function save() {
+      if (!draft || !isDirty()) return;
+      if (blockedSections().length > 0) {
+        refresh();
+        announce('No se guardó: hay cupos por debajo de lo vendido.');
+        return;
+      }
+      const nightId = draft.id;
+      const nextDraft = clone(draft);
+
+      catalog = update(function (live) {
+        const target = live.nights.find(function (night) {
+          return night.id === nightId;
+        });
+        if (!target) return;
+        target.state = nextDraft.state;
+        target.limitPerOrder = nextDraft.limitPerOrder;
+        nextDraft.sections.forEach(function (section) {
+          const liveSection = target.sections.find(function (candidate) {
+            return candidate.id === section.id;
+          });
+          if (!liveSection) return;
+          liveSection.price = section.price;
+          liveSection.capacity = section.capacity;
+          liveSection.selling = section.selling;
+        });
+      });
+
+      const saved = catalog.nights.find(function (night) {
+        return night.id === nightId;
+      });
+      if (saved) {
+        index = catalog.nights.indexOf(saved);
+        draft = clone(saved);
+        pristine = JSON.stringify(draft);
+      }
+      renderList();
+      renderEditor();
+      announce(
+        'Cambios guardados en ' + (saved ? saved.name : 'la noche') + '. Los precios nuevos aplican a ventas nuevas.'
+      );
+      document.dispatchEvent(new CustomEvent('monaco:catalog-changed'));
+    }
+
+    function discard() {
+      if (!draft) return;
+      draft = clone(catalog.nights[index]);
+      pristine = JSON.stringify(draft);
+      renderEditor();
+      announce('Cambios descartados. La noche quedó como estaba.');
+    }
+
+    els.toggle.addEventListener('click', function () {
+      if (!draft) return;
+      draft.state = draft.state === 'open' ? 'paused' : 'open';
+      refresh();
+    });
+
+    els.limit.addEventListener('change', function () {
+      if (!draft) return;
+      draft.limitPerOrder = Number(els.limit.value) || 6;
+      refresh();
+    });
+
+    els.save.addEventListener('click', save);
+    els.discard.addEventListener('click', discard);
+
+    function start() {
+      setText(weekLabelEl, weekLabel());
+      if (catalog.nights.length === 0) {
+        setText(els.title, 'Sin noches publicadas');
+        setText(els.sub, 'Cargá una noche para editar precios y cupos.');
+        return;
+      }
+
+      const requested = new URLSearchParams(location.search).get('noche');
+      const position = catalog.nights.findIndex(function (candidate) {
+        return candidate.id === requested;
+      });
+      if (position >= 0) {
+        index = position;
+      } else {
+        const active = activeNight(catalog.nights);
+        const activeIndex = active ? catalog.nights.indexOf(active) : 0;
+        index = activeIndex >= 0 ? activeIndex : 0;
+      }
+
+      draft = clone(catalog.nights[index]);
+      pristine = JSON.stringify(draft);
+      els.toggle.disabled = false;
+      renderList();
+      renderEditor();
+    }
+
+    start();
+  </script>
+</Base>
