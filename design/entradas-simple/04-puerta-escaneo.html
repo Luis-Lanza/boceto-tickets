@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONACO — Puerta · Escaneo</title>
+<style>
+  :root{
+    --monaco-black:#0B0705;
+    --monaco-black-warm:#130A07;
+    --monaco-surface:#1A110C;
+    --monaco-surface-2:#231610;
+    --monaco-marble:#2A1A12;
+    --monaco-wood:#552314;
+    --monaco-ember:#A74A2A;
+
+    --gold-900:#6E4A1F;
+    --gold-700:#9F7642;
+    --gold-500:#CFA76B;
+    --gold-300:#EAD09F;
+    --gold-100:#FFF4DB;
+    --gold-gradient:linear-gradient(100deg,#7E5420 0%,#C79A57 22%,#F8E4B4 50%,#C79A57 78%,#7E5420 100%);
+
+    --red-600:#A7120A;
+    --red-500:#BE1D0D;
+    --red-400:#EF0B06;
+    --red-glow:rgba(239,11,6,.30);
+
+    --ink:#F7EFE3;
+    --ink-muted:#B7A794;
+    --ink-dim:#8A7B69;
+    --paper:#FBF7EE;
+    --paper-ink:#1A1209;
+    --paper-line:#DED5C4;
+
+    --line:rgba(232,200,150,.14);
+    --line-strong:rgba(232,200,150,.30);
+    --gold-glow:rgba(207,167,107,.18);
+    --shadow-card:0 30px 60px -30px rgba(0,0,0,.9);
+    --shadow-gold:0 10px 30px -14px rgba(207,167,107,.45);
+    --focus:0 0 0 2px #0B0705, 0 0 0 4px #CFA76B;
+
+    --font-display:ui-serif, Georgia, "Times New Roman", serif;
+    --font-ui:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --track-lounge:.42em;
+    --radius-1:2px;
+    --radius-2:4px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(520px 320px at 50% -16%, rgba(167,74,42,.15), transparent 66%),
+      var(--monaco-black);
+    color:var(--ink);font-family:var(--font-ui);line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:20px;
+  }
+  :focus-visible{outline:0;box-shadow:var(--focus);border-radius:var(--radius-1)}
+
+  .bar{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:6;background:rgba(11,7,5,.92);backdrop-filter:blur(12px);
+  }
+  .lockup{display:inline-flex;align-items:center;gap:10px;flex:none}
+  .lockup .brand-img{display:block;height:22px;width:auto}
+  .lockup .wm{display:grid;line-height:1}
+  .lockup .wm b{font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.1em;line-height:1;color:var(--gold-300)}
+  .lockup .wm i{
+    font-style:normal;font-size:5.5px;letter-spacing:var(--track-lounge);text-transform:uppercase;
+    color:var(--gold-500);margin-top:3px;line-height:1;
+  }
+  .avatar{
+    width:30px;height:30px;border-radius:var(--radius-1);flex:none;display:grid;place-items:center;
+    background:var(--monaco-surface);border:1px solid var(--line-strong);font-size:9.5px;font-weight:800;
+    letter-spacing:.1em;color:var(--ink-muted);
+  }
+  .who{min-width:0}
+  .who p{margin:0;font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);line-height:1.5}
+  .who p b{display:block;color:var(--ink);font-size:10.5px;letter-spacing:.1em;font-weight:700}
+  .counter{margin-left:auto;text-align:right;font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);line-height:1.6;flex:none}
+  .counter b{display:block;font-family:var(--font-display);font-size:15px;color:var(--gold-300);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+  .offline{
+    display:flex;align-items:center;gap:9px;padding:10px 14px;background:rgba(159,118,66,.16);color:var(--ink);
+    border-bottom:1px solid rgba(207,167,107,.3);font-size:10.5px;font-weight:600;line-height:1.45;
+  }
+  .offline[hidden]{display:none}
+  .offline svg{flex:none;color:var(--gold-300)}
+
+  main{padding:10px 16px 0}
+
+  .scan{
+    position:relative;border-radius:var(--radius-1);overflow:hidden;aspect-ratio:1/1;max-height:320px;
+    background:radial-gradient(120% 100% at 50% 0%, var(--monaco-surface-2) 0%, var(--monaco-black-warm) 58%, var(--monaco-black) 100%);
+    border:1px solid var(--line-strong);box-shadow:inset 0 0 70px -26px var(--gold-glow);
+  }
+  .corners::before,.corners::after,.corners span::before,.corners span::after{
+    content:"";position:absolute;width:30px;height:30px;border:3px solid var(--gold-500);border-radius:var(--radius-1);
+  }
+  .corners::before{top:18px;left:18px;border-right:0;border-bottom:0}
+  .corners::after{top:18px;right:18px;border-left:0;border-bottom:0}
+  .corners span::before{bottom:18px;left:18px;border-right:0;border-top:0}
+  .corners span::after{bottom:18px;right:18px;border-left:0;border-top:0}
+  .beam{
+    position:absolute;left:24px;right:24px;height:2px;border-radius:var(--radius-1);
+    background:linear-gradient(90deg,transparent,var(--gold-300),transparent);
+    box-shadow:0 0 18px 3px var(--gold-glow);animation:beam 2.4s ease-in-out infinite;
+  }
+  @keyframes beam{0%,100%{top:24%}50%{top:76%}}
+  .scan p{position:absolute;left:0;right:0;bottom:20px;margin:0;text-align:center;font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim)}
+
+  .result{margin:12px 0 0;border-radius:var(--radius-1);padding:12px;border:1px solid var(--line);background:var(--monaco-surface)}
+  .result[data-state="ok"]{
+    background:rgba(207,167,107,.10);border-color:rgba(207,167,107,.42);color:var(--ink);
+    box-shadow:inset 3px 0 0 var(--gold-500);
+  }
+  .result[data-state="used"]{
+    background:rgba(159,118,66,.16);border-color:rgba(159,118,66,.55);color:var(--ink);
+    box-shadow:inset 3px 0 0 var(--gold-700);
+  }
+  .result[data-state="bad"]{
+    background:rgba(190,29,13,.14);border-color:rgba(190,29,13,.5);color:var(--ink);
+    box-shadow:inset 3px 0 0 var(--red-500);
+  }
+
+  .head{display:flex;align-items:center;gap:11px}
+  .mark{
+    width:38px;height:38px;flex:none;border-radius:var(--radius-1);display:grid;place-items:center;
+    background:var(--monaco-surface-2);color:var(--ink-muted);
+  }
+  .result[data-state="ok"] .mark{background:rgba(207,167,107,.16);color:var(--gold-300);box-shadow:0 0 20px -8px var(--gold-glow)}
+  .result[data-state="used"] .mark{background:rgba(159,118,66,.22);color:var(--gold-500)}
+  .result[data-state="bad"] .mark{background:rgba(190,29,13,.2);color:var(--red-400);box-shadow:0 0 20px -8px var(--red-glow)}
+  .head h1{margin:0;font-family:var(--font-display);font-size:21px;font-weight:700;letter-spacing:.02em;line-height:1.2}
+  .head p{margin:3px 0 0;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted);line-height:1.5}
+
+  .dest{
+    display:flex;align-items:center;gap:9px;margin:10px 0 0;padding:10px 12px;border-radius:var(--radius-1);
+    background:rgba(11,7,5,.34);border:1px solid var(--line);
+  }
+  .dest .tag{
+    font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
+    background:var(--gold-500);color:var(--paper-ink);border-radius:var(--radius-2);padding:3px 7px;
+  }
+  .dest .tag span{color:inherit}
+  .result[data-state="bad"] .dest .tag{background:rgba(232,200,150,.10);color:var(--ink-muted);border:1px solid var(--line)}
+  .dest .txt{font-size:12px;font-weight:700}
+  .dest .qty{margin-left:auto;font-family:var(--font-display);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .result dl{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:10px 0 0;padding:10px 0 0;
+    border-top:1px solid var(--line);
+  }
+  .result dt{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-muted);font-weight:800}
+  .result dd{margin:2px 0 0;font-size:12px;font-weight:700}
+  #r-code{font-family:var(--font-display);font-size:13.5px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  .result .full{grid-column:1 / -1}
+
+  .notice{
+    display:flex;gap:9px;align-items:flex-start;margin:8px 0 0;padding:11px 12px;border-radius:var(--radius-1);
+    background:rgba(11,7,5,.3);border:1px solid var(--line);font-size:11px;line-height:1.5;color:var(--ink-muted);
+  }
+  .notice svg{flex:none;margin-top:1px;color:var(--gold-700)}
+
+  .actions{display:grid;gap:9px;margin:10px 0 0}
+  .btn{
+    min-height:52px;padding:13px 16px;border-radius:var(--radius-1);border:1px solid var(--line-strong);background:transparent;
+    color:var(--ink);font-family:var(--font-ui);font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn:hover{background:rgba(232,200,150,.08);border-color:var(--gold-500);color:var(--gold-300)}
+  .btn.primary{background:var(--gold-gradient);border-color:transparent;color:var(--paper-ink);box-shadow:var(--shadow-gold)}
+  .btn.primary:hover{filter:brightness(1.06);background:var(--gold-gradient);border-color:transparent;color:var(--paper-ink)}
+  .btn.retry{background:var(--monaco-surface-2);border-color:var(--line-strong)}
+  .btn.retry:hover{background:var(--monaco-surface-2);border-color:var(--gold-500);color:var(--gold-300)}
+  .btn.ghost-danger{background:rgba(190,29,13,.12);color:var(--ink);border-color:rgba(190,29,13,.5);font-size:11.5px;font-weight:700}
+  .btn.ghost-danger:hover{background:rgba(190,29,13,.2);border-color:var(--red-500);color:var(--ink)}
+  .btn[hidden]{display:none}
+
+  .demo{margin:8px 0 0;padding:10px 0 0;border-top:1px dashed var(--line)}
+  .demo h2{margin:0 0 7px;font-size:8.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-500);font-weight:800}
+  .segments{display:flex;gap:5px;padding:3px;border-radius:var(--radius-1);background:var(--monaco-surface);border:1px solid var(--line-strong)}
+  .segments button{
+    flex:1;min-height:38px;padding:8px 4px;border:0;border-radius:var(--radius-1);background:transparent;color:var(--ink-muted);
+    font-family:var(--font-ui);font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
+  }
+  .segments button:hover{color:var(--gold-300);background:rgba(232,200,150,.06)}
+  .segments button[aria-pressed="true"]{background:var(--monaco-surface-2);color:var(--gold-300);box-shadow:inset 0 0 0 1px var(--gold-500)}
+  .toggle{
+    display:flex;align-items:center;gap:9px;margin:10px 0 0;min-height:44px;background:transparent;border:0;
+    color:var(--ink-muted);font-family:var(--font-ui);font-size:9px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;cursor:pointer;padding:6px 2px;text-align:left;
+  }
+  .toggle .track{
+    width:36px;height:20px;border-radius:var(--radius-1);background:var(--monaco-surface-2);border:1px solid var(--line-strong);
+    flex:none;position:relative;transition:background .15s,border-color .15s;
+  }
+  .toggle .track::after{
+    content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:var(--radius-2);background:var(--ink-dim);
+    transition:transform .15s,background .15s;
+  }
+  .toggle[aria-pressed="true"]{color:var(--ink)}
+  .toggle[aria-pressed="true"] .track{background:rgba(207,167,107,.2);border-color:var(--gold-500)}
+  .toggle[aria-pressed="true"] .track::after{transform:translateX(16px);background:var(--gold-300)}
+
+  @media (prefers-reduced-motion:reduce){.beam{animation:none;top:50%}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <span class="lockup"><img class="brand-img" src="data:image/png;base64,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" alt=""><span class="wm"><b>MÓNACO</b><i>LOUNGE</i></span></span>
+  <span class="avatar" aria-hidden="true">SF</span>
+  <div class="who">
+    <p><b>Puerta 1 · Sofía</b>Kripta · Sáb 11 oct</p>
+  </div>
+  <p class="counter"><b>247 / 500</b>ingresos</p>
+</header>
+
+<p class="offline" id="offline" hidden>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M1 1l22 22"/><path d="M16.7 16.7a6 6 0 0 1-8.4 0"/><path d="M5 12.5a10 10 0 0 1 3-2.1"/><path d="M19 12.5a10 10 0 0 0-6.4-2.4"/></svg>
+  Sin conexión: valida local. Los ingresos se sincronizan al volver la señal.
+</p>
+
+<main>
+  <section class="scan" aria-labelledby="scan-h">
+    <div class="corners" aria-hidden="true"><span></span></div>
+    <div class="beam" aria-hidden="true"></div>
+    <p id="scan-h">Apuntá al QR de la entrada</p>
+  </section>
+
+  <section class="result" id="result" data-state="ok" aria-labelledby="r-title" aria-describedby="r-sub">
+    <div class="head">
+      <span class="mark" aria-hidden="true" id="r-mark"></span>
+      <div>
+        <h1 id="r-title">Entrada válida</h1>
+        <p id="r-sub">2 de 2 disponibles · no compartida</p>
+      </div>
+    </div>
+
+    <p class="dest">
+      <span class="tag" aria-hidden="true"><span id="r-tag">VIP</span></span>
+      <span class="txt" id="r-dest">Piso alto · barra VIP</span>
+      <span class="qty" id="r-qty">×2</span>
+    </p>
+
+    <dl>
+      <div><dt>Código</dt><dd id="r-code">SUB-7C3E-11A9</dd></div>
+      <div><dt>A nombre de</dt><dd id="r-who">Lucía Ferreyra</dd></div>
+      <div class="full"><dt>Total pagado</dt><dd id="r-paid">$46.640 · Mercado Pago</dd></div>
+    </dl>
+
+    <p class="notice">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+      <span id="r-notice">Revisá el DNI y mandalos a la puerta de Córdoba. Una vez registrado, el código no sirve más.</span>
+    </p>
+
+    <div class="actions">
+      <button class="btn primary" type="button" id="btn-main">Registrar ingreso</button>
+      <button class="btn ghost-danger" type="button" id="btn-exception" hidden>Llamar supervisor</button>
+    </div>
+  </section>
+
+  <p hidden aria-live="polite" id="live"></p>
+
+  <section class="demo" aria-labelledby="demo-h">
+    <h2 id="demo-h">Estados de escaneo · demo</h2>
+    <div class="segments" role="group" aria-labelledby="demo-h">
+      <button type="button" data-goto="ok" aria-pressed="true">Válida</button>
+      <button type="button" data-goto="used" aria-pressed="false">Ya usada</button>
+      <button type="button" data-goto="bad" aria-pressed="false">Inválida</button>
+    </div>
+    <button class="toggle" type="button" id="toggle-off" aria-pressed="false">
+      <span class="track" aria-hidden="true"></span>
+      Simular pérdida de señal
+    </button>
+  </section>
+</main>
+
+<script>
+  (function(){
+    const ICONS = {
+      ok:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M20 6L9 17l-5-5"/></svg>',
+      used:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      bad: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6L6 18M6 6l12 12"/></svg>'
+    };
+    const DATA = {
+      ok: {
+        title:'Entrada válida', sub:'2 de 2 disponibles · no compartida',
+        tag:'VIP', dest:'Piso alto · barra VIP', qty:'×2',
+        code:'SUB-7C3E-11A9', who:'Lucía Ferreyra', paid:'$46.640 · Mercado Pago',
+        notice:'Revisá el DNI y mandalos a la puerta de Córdoba. Una vez registrado, el código no sirve más.',
+        main:'Registrar ingreso', exception:false,
+        announce:'Entrada válida, VIP por 2 personas, a nombre de Lucía Ferreyra'
+      },
+      used: {
+        title:'Ya ingresó', sub:'01:14 hs · hace 42 minutos',
+        tag:'VIP', dest:'Piso alto · barra VIP', qty:'×2',
+        code:'SUB-7C3E-11A9', who:'Lucía Ferreyra', paid:'$46.640 · Mercado Pago',
+        notice:'Este código ya registró el ingreso de 2 personas. No habilités el paso de nuevo.',
+        main:'Escanear de nuevo', exception:true,
+        announce:'Atención: entrada ya usada a la 01:14'
+      },
+      bad: {
+        title:'QR no reconocido', sub:'No pertenece a esta noche',
+        tag:'—', dest:'Sin sección asignada', qty:'—',
+        code:'—', who:'—', paid:'—',
+        notice:'Puede ser de otra fecha, una lista de invitados o una captura alterada. Pedí el DNI y buscá por nombre.',
+        main:'Escanear de nuevo', exception:false,
+        announce:'QR no reconocido'
+      }
+    };
+
+    const result = document.getElementById('result');
+    const els = {
+      mark: document.getElementById('r-mark'),
+      title: document.getElementById('r-title'),
+      sub: document.getElementById('r-sub'),
+      tag: document.getElementById('r-tag'),
+      dest: document.getElementById('r-dest'),
+      qty: document.getElementById('r-qty'),
+      code: document.getElementById('r-code'),
+      who: document.getElementById('r-who'),
+      paid: document.getElementById('r-paid'),
+      notice: document.getElementById('r-notice'),
+      main: document.getElementById('btn-main'),
+      exception: document.getElementById('btn-exception'),
+      live: document.getElementById('live')
+    };
+
+    function show(state){
+      const d = DATA[state];
+      result.dataset.state = state;
+      els.mark.innerHTML = ICONS[state];
+      els.title.textContent = d.title;
+      els.sub.textContent = d.sub;
+      els.tag.textContent = d.tag;
+      els.dest.textContent = d.dest;
+      els.qty.textContent = d.qty;
+      els.code.textContent = d.code;
+      els.who.textContent = d.who;
+      els.paid.textContent = d.paid;
+      els.notice.textContent = d.notice;
+      els.main.textContent = d.main;
+      els.main.className = 'btn ' + (state === 'ok' ? 'primary' : 'retry');
+      els.exception.hidden = !d.exception;
+      els.live.textContent = d.announce;
+      document.querySelectorAll('[data-goto]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.goto === state)));
+    }
+
+    document.querySelectorAll('[data-goto]').forEach(b =>
+      b.addEventListener('click', () => show(b.dataset.goto)));
+    els.main.addEventListener('click', () => show('ok'));
+    els.exception.addEventListener('click', () => show('used'));
+
+    const toggle = document.getElementById('toggle-off');
+    const offline = document.getElementById('offline');
+    toggle.addEventListener('click', () => {
+      const on = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(on));
+      offline.hidden = !on;
+    });
+
+    show('ok');
+  })();
+</script>
+</body>
+</html>

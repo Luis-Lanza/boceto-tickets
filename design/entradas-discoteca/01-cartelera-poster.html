@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONACO — Kripta · Cartelera poster</title>
+<style>
+  :root{
+    --bg:#08080A;
+    --surface:#121215;
+    --surface-2:#1A1A1F;
+    --ink:#FAFAF9;
+    --muted:#ADADB4;
+    --line:rgba(255,255,255,.13);
+    --accent:#D4FF3F;
+    --accent-ink:#0A0A0A;
+    --radius:16px;
+    --font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(900px 420px at 18% -8%, rgba(212,255,63,.10), transparent 62%),
+      radial-gradient(720px 420px at 92% 4%, rgba(120,90,255,.12), transparent 66%),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--font);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+  /* ---------- nav ---------- */
+  .nav{
+    display:flex;align-items:center;gap:32px;
+    padding:22px 48px;border-bottom:1px solid var(--line);
+    max-width:1440px;margin:0 auto;
+  }
+  .brand{
+    font-weight:900;font-size:20px;letter-spacing:-.03em;text-transform:uppercase;
+    text-decoration:none;display:inline-flex;align-items:center;gap:9px;
+  }
+  .brand i{width:9px;height:9px;background:var(--accent);border-radius:50%;display:block}
+  .nav-links{display:flex;gap:26px;margin:0 0 0 auto;padding:0;list-style:none;font-size:14px}
+  .nav-links a{color:var(--muted);text-decoration:none;padding:8px 2px;display:inline-block}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+  .nav-cta{
+    border:1px solid var(--line);border-radius:10px;padding:11px 18px;font-size:14px;font-weight:600;
+    text-decoration:none;min-height:44px;display:inline-flex;align-items:center;
+  }
+  .nav-cta:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* ---------- layout ---------- */
+  .poster{
+    max-width:1440px;margin:0 auto;padding:44px 48px 72px;
+    display:grid;grid-template-columns:minmax(0,1fr) 424px;gap:56px;align-items:start;
+  }
+
+  .eyebrow{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+    font-weight:700;margin:0 0 18px;
+  }
+  .eyebrow span:not(:last-child)::after{content:"·";color:var(--muted);margin-left:12px}
+  h1{
+    font-size:clamp(64px,8.6vw,132px);line-height:.86;margin:0;
+    font-weight:900;letter-spacing:-.05em;text-transform:uppercase;
+    font-stretch:condensed;
+  }
+  .subtitle{
+    margin:22px 0 0;font-size:clamp(17px,1.5vw,21px);color:var(--ink);font-weight:600;
+    letter-spacing:-.01em;
+  }
+  .subtitle em{font-style:normal;color:var(--muted);font-weight:400}
+
+  .lineup{list-style:none;margin:36px 0 0;padding:0;border-top:1px solid var(--line)}
+  .lineup li{
+    display:flex;align-items:baseline;gap:16px;
+    padding:18px 0;border-bottom:1px solid var(--line);
+  }
+  .lineup .slot{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);min-width:52px}
+  .lineup .name{font-size:clamp(20px,2vw,27px);font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+  .lineup .tag{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+
+  .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 32px;margin:38px 0 0}
+  .facts div{min-width:0}
+  .facts dt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .facts dd{margin:0;font-size:15px;font-weight:600}
+  .notice{
+    margin:34px 0 0;padding:16px 18px;border-left:2px solid var(--accent);
+    background:linear-gradient(90deg,rgba(212,255,63,.07),transparent 70%);
+    font-size:13.5px;color:var(--muted);max-width:58ch;
+  }
+  .notice b{color:var(--ink);font-weight:600}
+
+  /* ---------- purchase panel ---------- */
+  .buy{
+    position:sticky;top:24px;
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px;box-shadow:0 30px 60px -30px rgba(0,0,0,.9);
+  }
+  .buy h2{margin:0;font-size:17px;letter-spacing:-.01em}
+  .buy .hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
+  .tiers{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}
+  .tier{
+    display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;
+    border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:rgba(255,255,255,.02);
+  }
+  .tier .t-name{font-size:14.5px;font-weight:700}
+  .tier .t-note{grid-column:1;font-size:12px;color:var(--muted)}
+  .tier .t-price{grid-column:2;grid-row:1;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+  .tier .stepper{grid-column:2;grid-row:2;justify-self:end;margin-top:8px}
+  .tier[data-soldout]{opacity:.6}
+  .tier[data-soldout] .stepper{display:none}
+  .soldout{
+    grid-column:2;grid-row:2;justify-self:end;margin-top:8px;
+    font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:4px 9px;
+  }
+  .lowstock{color:var(--accent);font-weight:700}
+
+  .stepper{
+    display:inline-flex;align-items:center;gap:2px;
+    border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.35);
+  }
+  .stepper button{
+    width:34px;height:34px;min-height:34px;border:0;background:transparent;color:var(--ink);
+    font-size:18px;line-height:1;cursor:pointer;border-radius:9px;display:grid;place-items:center;
+  }
+  .stepper button:hover:not(:disabled){background:rgba(212,255,63,.14)}
+  .stepper button:disabled{color:#5B5B63;cursor:not-allowed}
+  .stepper output{
+    min-width:26px;text-align:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;
+  }
+
+  .totals{margin:20px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:13.5px}
+  .totals .row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:var(--muted)}
+  .totals .row span:last-child{font-variant-numeric:tabular-nums;color:var(--ink)}
+  .totals .row.total{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);
+    color:var(--ink);font-size:16px;font-weight:800}
+  .totals .row.total span:last-child{font-size:20px;letter-spacing:-.02em}
+
+  .pay{
+    display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+    margin:18px 0 0;min-height:52px;padding:14px 18px;border-radius:12px;border:0;
+    background:var(--accent);color:var(--accent-ink);font-family:inherit;
+    font-size:15px;font-weight:800;letter-spacing:-.01em;cursor:pointer;
+  }
+  .pay:hover:not(:disabled){filter:brightness(1.07)}
+  .pay:disabled{
+    background:transparent;color:var(--muted);border:1px dashed var(--line);cursor:not-allowed;font-weight:600;
+  }
+  .pay svg{flex:none}
+  .fine{font-size:11.5px;color:var(--muted);margin:12px 0 0;line-height:1.45}
+  .fine a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  .seal{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:11.5px;color:var(--muted)}
+  .seal svg{flex:none}
+
+  /* ---------- next dates ---------- */
+  .next{max-width:1440px;margin:0 auto;padding:0 48px 80px}
+  .next h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+  .next ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .next a{
+    display:flex;align-items:center;gap:16px;padding:18px;border:1px solid var(--line);border-radius:12px;
+    text-decoration:none;background:rgba(255,255,255,.02);min-height:44px;
+  }
+  .next a:hover{border-color:var(--accent)}
+  .next .d{font-size:22px;font-weight:900;letter-spacing:-.04em;text-transform:uppercase;line-height:1}
+  .next .d small{display:block;font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:600;margin-top:5px}
+  .next .n{font-size:14px;font-weight:700}
+  .next .n small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:3px}
+
+  @media (max-width:1080px){
+    .poster{grid-template-columns:minmax(0,1fr);gap:36px;padding:32px 24px 48px}
+    .nav{padding:18px 24px;gap:18px}
+    .nav-links{display:none}
+    .buy{position:static}
+    .next{padding:0 24px 56px}
+    .next ul{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#"><i aria-hidden="true"></i>MONACO</a>
+  <ul class="nav-links">
+    <li><a href="#" aria-current="page">Cartelera</a></li>
+    <li><a href="#">Cómo funciona</a></li>
+    <li><a href="#">Puerta</a></li>
+  </ul>
+  <a class="nav-cta" href="#">Mis entradas</a>
+</header>
+
+<main>
+  <div class="poster">
+    <article aria-labelledby="evento">
+      <p class="eyebrow">
+        <span>Sábado 13 de septiembre</span>
+        <span>Apertura 23:00</span>
+        <span>+18</span>
+      </p>
+      <h1 id="evento">Kripta</h1>
+      <p class="subtitle">Techno · Sala 1 <em>+</em> Sala 2</p>
+
+      <ul class="lineup">
+        <li><span class="slot">23:30</span><span class="name">Maru Peralta</span><span class="tag">Sala 1</span></li>
+        <li><span class="slot">01:30</span><span class="name">Tokio b2b NDA</span><span class="tag">Sala 1</span></li>
+        <li><span class="slot">02:00</span><span class="name">Lisandro Vega</span><span class="tag">Sala 2</span></li>
+        <li><span class="slot">04:00</span><span class="name">Cierre · residentes</span><span class="tag">Sala 2</span></li>
+      </ul>
+
+      <dl class="facts">
+        <div><dt>Lugar</dt><dd>MONACO · Av. Córdoba 5432, Palermo</dd></div>
+        <div><dt>Cierre</dt><dd>07:00</dd></div>
+        <div><dt>Capacidad</dt><dd>500 personas · dos salas</dd></div>
+        <div><dt>Guardarropa</dt><dd>Incluido con cualquier entrada</dd></div>
+      </dl>
+
+      <p class="notice">
+        <b>Ingreso sólo con DNI.</b> La entrada es personal y se escanea una única vez en puerta.
+        No se permite el reingreso después de la 01:00. Evento sujeto a reprogramación por lluvia.
+      </p>
+    </article>
+
+    <aside class="buy" aria-labelledby="elegir">
+      <h2 id="elegir">Elegí tus entradas</h2>
+      <p class="hint">Los precios incluyen impuestos. Cargo por servicio al finalizar.</p>
+
+      <ul class="tiers" id="tiers">
+        <li class="tier" data-price="18000">
+          <span class="t-name">Anticipada 2×1</span>
+          <span class="t-price">$18.000</span>
+          <span class="t-note"><span class="lowstock">Quedan 8</span> · 2 entradas juntas</span>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Quitar un pack Anticipada 2x1" disabled>−</button>
+            <output aria-live="off">0</output>
+            <button type="button" data-step="1" aria-label="Agregar un pack Anticipada 2x1">+</button>
+          </div>
+        </li>
+        <li class="tier" data-price="14500">
+          <span class="t-name">General</span>
+          <span class="t-price">$14.500</span>
+          <span class="t-note">Acceso a las dos salas</span>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Quitar una entrada General" disabled>−</button>
+            <output aria-live="off">0</output>
+            <button type="button" data-step="1" aria-label="Agregar una entrada General">+</button>
+          </div>
+        </li>
+        <li class="tier" data-price="24000">
+          <span class="t-name">VIP con consumición</span>
+          <span class="t-price">$24.000</span>
+          <span class="t-note">Acceso prioritario + 1 trago</span>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Quitar una entrada VIP" disabled>−</button>
+            <output aria-live="off">0</output>
+            <button type="button" data-step="1" aria-label="Agregar una entrada VIP">+</button>
+          </div>
+        </li>
+        <li class="tier" data-soldout>
+          <span class="t-name">Anticipada lote 1</span>
+          <span class="t-price">$12.000</span>
+          <span class="t-note">Se agotó el 28 de agosto</span>
+          <span class="soldout">Agotada</span>
+        </li>
+      </ul>
+
+      <div class="totals">
+        <div class="row"><span>Entradas</span><span id="sub">$0</span></div>
+        <div class="row"><span>Cargo por servicio (6%)</span><span id="fee">$0</span></div>
+        <div class="row total"><span>Total</span><span id="total">$0</span></div>
+      </div>
+
+      <button class="pay" id="pay" type="button" disabled>Elegí tus entradas</button>
+
+      <p class="fine">
+        Al pagar aceptás los <a href="#">términos de la ticketera</a>. Podés transferir tu entrada
+        a otra persona hasta 2 horas antes del evento.
+      </p>
+      <p class="seal">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+        </svg>
+        Pago procesado por Mercado Pago · no vemos los datos de tu tarjeta
+      </p>
+    </aside>
+  </div>
+
+  <section class="next" aria-labelledby="proximas">
+    <h2 id="proximas">Próximas fechas</h2>
+    <ul>
+      <li><a href="#">
+        <span class="d">20<small>SEP</small></span>
+        <span class="n">Habana B2B Club<small>Viernes · desde $16.000</small></span>
+      </a></li>
+      <li><a href="#">
+        <span class="d">27<small>SEP</small></span>
+        <span class="n">Noche de Cumbia<small>Sábado · desde $11.000</small></span>
+      </a></li>
+      <li><a href="#">
+        <span class="d">04<small>OCT</small></span>
+        <span class="n">Aniversario 12<small>Viernes · desde $20.000</small></span>
+      </a></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  (function(){
+    const fmt = new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0});
+    const rows = [...document.querySelectorAll('#tiers .tier[data-price]')];
+    const sub = document.getElementById('sub');
+    const fee = document.getElementById('fee');
+    const total = document.getElementById('total');
+    const pay = document.getElementById('pay');
+
+    function recalc(){
+      let sum = 0;
+      for(const row of rows){
+        const qty = Number(row.querySelector('output').textContent);
+        sum += qty * Number(row.dataset.price);
+      }
+      const service = Math.round(sum * 0.06);
+      sub.textContent = fmt.format(sum);
+      fee.textContent = fmt.format(service);
+      total.textContent = fmt.format(sum + service);
+      if(sum === 0){
+        pay.disabled = true;
+        pay.textContent = 'Elegí tus entradas';
+      } else {
+        pay.disabled = false;
+        pay.textContent = 'Ir a pagar · ' + fmt.format(sum + service);
+      }
+    }
+
+    for(const row of rows){
+      const out = row.querySelector('output');
+      const [minus, plus] = row.querySelectorAll('.stepper button');
+      row.querySelector('.stepper').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-step]');
+        if(!btn) return;
+        const max = Number(row.dataset.max || 6);
+        let qty = Number(out.textContent) + Number(btn.dataset.step);
+        qty = Math.max(0, Math.min(max, qty));
+        out.textContent = String(qty);
+        minus.disabled = qty === 0;
+        plus.disabled = qty >= max;
+        recalc();
+      });
+    }
+    recalc();
+  })();
+</script>
+</body>
+</html>

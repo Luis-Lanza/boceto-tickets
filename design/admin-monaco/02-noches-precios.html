@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONACO — Noches y precios</title>
+<style>
+  :root{
+    --monaco-black:#0B0705;
+    --monaco-black-warm:#130A07;
+    --monaco-surface:#1A110C;
+    --monaco-surface-2:#231610;
+    --monaco-marble:#2A1A12;
+
+    --gold-900:#6E4A1F;
+    --gold-700:#9F7642;
+    --gold-500:#CFA76B;
+    --gold-300:#EAD09F;
+    --gold-100:#FFF4DB;
+    --gold-gradient:linear-gradient(100deg,#7E5420 0%,#C79A57 22%,#F8E4B4 50%,#C79A57 78%,#7E5420 100%);
+
+    --red-500:#BE1D0D;
+    --red-400:#EF0B06;
+
+    --ink:#F7EFE3;
+    --ink-muted:#B7A794;
+    --ink-dim:#8A7B69;
+    --paper:#FBF7EE;
+    --paper-ink:#1A1209;
+
+    --line:rgba(232,200,150,.14);
+    --line-strong:rgba(232,200,150,.30);
+    --gold-glow:rgba(207,167,107,.18);
+    --shadow-card:0 30px 60px -30px rgba(0,0,0,.9);
+    --focus:0 0 0 2px #0B0705, 0 0 0 4px #CFA76B;
+
+    --font-display:ui-serif, Georgia, "Times New Roman", serif;
+    --font-ui:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --track-lounge:.42em;
+    --radius-1:2px;
+    --radius-2:4px;
+    --radius-pill:999px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--monaco-black);color:var(--ink);
+    font-family:var(--font-ui);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  :focus-visible{outline:0;box-shadow:var(--focus);border-radius:var(--radius-1)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  .app{display:grid;grid-template-columns:248px 1fr;height:100%;overflow:hidden}
+
+  /* ---------- sidebar ---------- */
+  .side{background:var(--monaco-black-warm);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .side-top{padding:20px 20px 18px;border-bottom:1px solid var(--line)}
+  .lockup{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+  .lockup .brand-img{display:block;height:26px;width:auto;flex:none}
+  .lockup .wm{display:grid;line-height:1}
+  .lockup .wm b{
+    font-family:var(--font-display);font-size:15px;letter-spacing:.16em;font-weight:600;
+    background:var(--gold-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lockup .wm i{font-style:normal;font-size:8.5px;letter-spacing:var(--track-lounge);color:var(--gold-700);margin-top:4px;text-transform:uppercase}
+  .side-tag{margin-top:16px;display:inline-flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim)}
+  .side-tag .dot{width:6px;height:6px;border-radius:var(--radius-pill);background:var(--gold-500)}
+  nav{padding:14px 12px;display:grid;gap:2px;align-content:start}
+  nav a{
+    display:flex;align-items:center;gap:11px;padding:10px 12px;text-decoration:none;color:var(--ink-muted);
+    border-radius:var(--radius-1);border:1px solid transparent;font-size:13.5px;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  nav a:hover{background:rgba(232,200,150,.06);color:var(--ink)}
+  nav a[aria-current="page"]{background:rgba(207,167,107,.10);border-color:var(--line-strong);color:var(--ink);box-shadow:inset 2px 0 0 var(--gold-500)}
+  nav a svg{flex:none;opacity:.85}
+  nav a .count{margin-left:auto;font-size:11px;color:var(--gold-300);font-variant-numeric:tabular-nums;background:rgba(207,167,107,.12);border:1px solid var(--line);border-radius:var(--radius-2);padding:0 5px;line-height:17px}
+  nav a .soon{margin-left:auto;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)}
+  .side-foot{margin-top:auto;padding:14px 18px 18px;border-top:1px solid var(--line)}
+  .who{display:flex;align-items:center;gap:10px}
+  .who .av{width:30px;height:30px;flex:none;border:1px solid var(--line-strong);border-radius:var(--radius-1);display:grid;place-items:center;font-family:var(--font-display);font-size:13px;color:var(--gold-300);background:var(--monaco-surface)}
+  .who b{display:block;font-size:12.5px;font-weight:600}
+  .who span{display:block;font-size:11px;color:var(--ink-dim)}
+
+  /* ---------- main ---------- */
+  main{padding:20px 32px 20px;min-width:0;min-height:0;overflow:auto}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:14px}
+  .eyebrow{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-700);margin:0 0 7px}
+  h1{margin:0;font-family:var(--font-display);font-size:30px;font-weight:500;letter-spacing:.01em}
+  .page-head p{margin:6px 0 0;color:var(--ink-muted);font-size:13px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 18px;
+    border-radius:var(--radius-1);border:1px solid var(--line-strong);background:transparent;color:var(--ink);
+    font-family:var(--font-ui);font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    text-decoration:none;cursor:pointer;transition:background .15s ease,filter .15s ease;
+  }
+  .btn:hover{background:rgba(232,200,150,.08)}
+  .btn-primary{border:0;background:var(--gold-gradient);color:var(--paper-ink)}
+  .btn-primary:hover{filter:brightness(1.05);background:var(--gold-gradient)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+  .btn[disabled]:hover{background:transparent}
+
+  /* ---------- layout ---------- */
+  .cols{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+
+  /* night picker */
+  .card{background:var(--monaco-surface);border:1px solid var(--line);border-radius:var(--radius-1)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .card-head h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .card-head .meta{font-size:11.5px;color:var(--ink-dim);margin:0}
+  .picker{padding:6px;display:grid;gap:2px}
+  .pick{
+    display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;width:100%;text-align:left;
+    padding:11px 12px;background:none;border:1px solid transparent;border-radius:var(--radius-1);
+    color:var(--ink);cursor:pointer;font-family:var(--font-ui);
+    transition:background .15s ease,border-color .15s ease;
+  }
+  .pick:hover{background:rgba(232,200,150,.05)}
+  .pick[aria-pressed="true"]{background:rgba(207,167,107,.09);border-color:var(--line-strong);box-shadow:inset 2px 0 0 var(--gold-500)}
+  .pick .n{font-family:var(--font-display);font-size:15px}
+  .pick .d{font-size:11px;color:var(--ink-dim)}
+  .pick .t{font-size:11px;color:var(--ink-muted);font-variant-numeric:tabular-nums;text-align:right}
+  .pick .bar{grid-column:1/-1;height:3px;background:rgba(232,200,150,.12);border-radius:var(--radius-pill);overflow:hidden;margin-top:6px}
+  .pick .bar i{display:block;height:100%;background:var(--gold-gradient)}
+  .picker-foot{padding:10px 16px 14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .picker-foot span{font-size:11px;color:var(--ink-dim)}
+  .link-btn{background:none;border:0;padding:0;color:var(--gold-300);font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--font-ui)}
+  .link-btn:hover{color:var(--gold-100);text-decoration:underline}
+
+  /* editor */
+  .editor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:16px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .editor-head h2{margin:0;font-family:var(--font-display);font-size:21px;font-weight:500}
+  .editor-head .sub{margin:4px 0 0;font-size:12px;color:var(--ink-muted)}
+  .editor-head .actions{display:flex;align-items:center;gap:10px}
+
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:var(--radius-2);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;white-space:nowrap;border:1px solid}
+  .chip .dot{width:5px;height:5px;border-radius:var(--radius-pill)}
+  .chip.ok{color:var(--gold-300);background:rgba(207,167,107,.14);border-color:rgba(207,167,107,.40)}
+  .chip.ok .dot{background:var(--gold-500)}
+  .chip.warn{color:var(--gold-100);background:rgba(159,118,66,.22);border-color:rgba(159,118,66,.55)}
+  .chip.warn .dot{background:var(--gold-300)}
+  .chip.stop{color:var(--ink);background:rgba(190,29,13,.16);border-color:rgba(190,29,13,.45)}
+  .chip.stop .dot{background:var(--red-400)}
+  .chip.off{color:var(--ink-muted);background:rgba(138,123,105,.12);border-color:rgba(138,123,105,.32)}
+  .chip.off .dot{background:var(--ink-dim)}
+
+  .sections{border-bottom:1px solid var(--line)}
+  .sec-head,.sec-row{
+    display:grid;grid-template-columns:minmax(180px,1.4fr) 150px 130px 120px 116px;
+    gap:14px;align-items:center;padding:12px 18px;
+  }
+  .sec-head{
+    font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);font-weight:600;
+    border-bottom:1px solid var(--line);padding-top:10px;padding-bottom:10px;
+  }
+  .sec-row{border-bottom:1px solid rgba(232,200,150,.07)}
+  .sec-row:last-child{border-bottom:0}
+  .sec-row.off{opacity:.55}
+  .sec-id b{display:block;font-size:13px;font-weight:600}
+  .sec-id span{display:block;font-size:11px;color:var(--ink-dim);margin-top:1px}
+  .field{position:relative;display:flex;align-items:center}
+  .field .pre{
+    position:absolute;left:10px;font-size:12px;color:var(--ink-dim);pointer-events:none;
+  }
+  input[type="number"],.field input{
+    width:100%;height:38px;background:var(--monaco-black-warm);border:1px solid var(--line-strong);
+    border-radius:var(--radius-1);color:var(--ink);font-family:var(--font-ui);font-size:13px;
+    font-variant-numeric:tabular-nums;padding:0 10px;transition:border-color .15s ease;
+  }
+  .field input.money{padding-left:22px}
+  input[type="number"]:hover,.field input:hover{border-color:var(--gold-700)}
+  input[type="number"][aria-invalid="true"],.field input[aria-invalid="true"]{border-color:var(--red-500)}
+  .err{display:block;font-size:10.5px;color:var(--ink);margin-top:5px}
+  .sold{font-size:12px;color:var(--ink-muted);font-variant-numeric:tabular-nums}
+  .sold b{color:var(--ink);font-family:var(--font-display);font-size:14px;font-weight:500}
+  .avail{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-muted)}
+  .avail b{color:var(--gold-300);font-family:var(--font-display);font-size:14px;font-weight:500}
+  .avail b.zero{color:var(--red-400)}
+
+  /* switch */
+  .switch{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;font-family:var(--font-ui);color:var(--ink-muted);font-size:11.5px}
+  .switch .rail{width:34px;height:18px;border:1px solid var(--line-strong);border-radius:var(--radius-1);background:var(--monaco-black-warm);position:relative;flex:none;transition:background .15s ease,border-color .15s ease}
+  .switch .rail i{position:absolute;top:2px;left:2px;width:12px;height:12px;background:var(--ink-dim);border-radius:1px;transition:transform .15s ease,background .15s ease}
+  .switch[aria-checked="true"] .rail{background:rgba(207,167,107,.18);border-color:var(--gold-500)}
+  .switch[aria-checked="true"] .rail i{transform:translateX(16px);background:var(--gold-300)}
+  .switch[aria-checked="true"]{color:var(--ink)}
+
+  .night-settings{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:16px 18px}
+  .setting .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);margin:0 0 6px}
+  .setting .v{font-size:13px;color:var(--ink);margin:0}
+  .setting select{
+    width:100%;height:38px;background:var(--monaco-black-warm);border:1px solid var(--line-strong);
+    border-radius:var(--radius-1);color:var(--ink);font-family:var(--font-ui);font-size:13px;padding:0 8px;
+  }
+  .setting .hint{font-size:10.5px;color:var(--ink-dim);margin:5px 0 0}
+
+  .editor-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;
+    border-top:1px solid var(--line);background:var(--monaco-surface-2);
+  }
+  .dirty{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--ink-muted);margin:0}
+  .dirty .b{width:6px;height:6px;border-radius:var(--radius-pill);background:var(--gold-500)}
+  .dirty.clean .b{background:var(--ink-dim)}
+  .editor-foot .actions{display:flex;align-items:center;gap:10px}
+
+  .note{
+    display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;
+    border:1px solid var(--line);border-radius:var(--radius-1);background:rgba(207,167,107,.05);
+    font-size:11.5px;color:var(--ink-muted);line-height:1.45;
+  }
+  .note svg{flex:none;margin-top:1px;color:var(--gold-500)}
+  .note b{color:var(--ink)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side" aria-label="Navegación del panel">
+    <div class="side-top">
+      <a class="lockup" href="#" aria-label="MONACO Lounge, inicio del panel">
+        <img class="brand-img" src="data:image/png;base64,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" alt="">
+        <span class="wm"><b>MÓNACO</b><i>Lounge</i></span>
+      </a>
+      <p class="side-tag"><span class="dot" aria-hidden="true"></span>Panel de administración</p>
+    </div>
+    <nav aria-label="Secciones">
+      <a href="#">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" stroke="currentColor"/><rect x="9.5" y="1.5" width="5" height="5" stroke="currentColor"/><rect x="1.5" y="9.5" width="5" height="5" stroke="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" stroke="currentColor"/></svg>
+        Tablero
+      </a>
+      <a href="#" aria-current="page">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" stroke="currentColor"/><path d="M1.5 6.5h13M5 3v10M8.5 3v10" stroke="currentColor" opacity=".5"/></svg>
+        Noches y precios
+      </a>
+      <a href="#">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 12.5V9M6 12.5V6M10 12.5V3.5M14 12.5h-13" stroke="currentColor"/></svg>
+        Ventas <span class="count">916</span>
+      </a>
+      <a href="#">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="9" height="11" stroke="currentColor"/><path d="M11 5.5h1.6L15 8v5.5h-4" stroke="currentColor"/><circle cx="4.5" cy="13" r="1.2" stroke="currentColor"/><circle cx="12" cy="13" r="1.2" stroke="currentColor"/></svg>
+        Puerta <span class="count">164</span>
+      </a>
+      <a href="#">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 14V2.5h8V14M4 14h8M8 6.5v3M6.5 8h3" stroke="currentColor"/></svg>
+        Reportes <span class="soon">pronto</span>
+      </a>
+    </nav>
+    <div class="side-foot">
+      <div class="who">
+        <span class="av" aria-hidden="true">MF</span>
+        <span><b>Marco Ferreyra</b><span>Administrador · MONACO</span></span>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Semana del 9 al 12 de octubre</p>
+        <h1>Noches y precios</h1>
+        <p>Cambiá precio, cupo y estado de venta de cada noche. El precio aplica sólo a ventas nuevas.</p>
+      </div>
+      <div>
+        <button class="btn" type="button">Duplicar precios de la semana</button>
+      </div>
+    </div>
+
+    <div class="cols">
+      <section class="card" aria-labelledby="noches-h">
+        <div class="card-head">
+          <h2 id="noches-h">Noches</h2>
+          <p class="meta">4 abiertas</p>
+        </div>
+        <div class="picker" id="night-list"></div>
+        <div class="picker-foot">
+          <span>916 de 2.000 vendidas</span>
+          <button class="link-btn" type="button">Agregar noche</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="editor-h">
+        <div class="editor-head">
+          <div>
+            <h2 id="editor-h">—</h2>
+            <p class="sub" id="editor-sub">—</p>
+          </div>
+          <div class="actions">
+            <span id="editor-state"></span>
+            <button class="btn" type="button" id="toggle-sale" style="height:38px;font-size:11.5px">—</button>
+          </div>
+        </div>
+
+        <div class="sections">
+          <div class="sec-head" aria-hidden="true">
+            <span>Sección</span><span>Precio</span><span>Cupo</span><span>Vendidas</span><span>Disponibles</span>
+          </div>
+          <div id="sec-rows"></div>
+        </div>
+
+        <div class="night-settings">
+          <div class="setting">
+            <p class="k">Tope por compra</p>
+            <select id="limit" aria-label="Tope de entradas por compra">
+              <option>4</option><option selected>6</option><option>8</option><option>10</option>
+            </select>
+            <p class="hint">Por orden y por sección.</p>
+          </div>
+          <div class="setting">
+            <p class="k">Cargo por servicio</p>
+            <p class="v" style="font-family:var(--font-display);font-size:17px">6%</p>
+            <p class="hint">Se suma al precio y se muestra antes de pagar.</p>
+          </div>
+          <div class="setting">
+            <p class="k">Apertura de puerta</p>
+            <p class="v">23:40</p>
+            <p class="hint">El escaneo sólo acepta desde acá.</p>
+          </div>
+          <div class="setting">
+            <p class="k">Cierre de venta online</p>
+            <p class="v">04:30</p>
+            <p class="hint">Después se vende sólo en puerta.</p>
+          </div>
+        </div>
+
+        <div class="editor-foot">
+          <p class="dirty clean" id="dirty"><span class="b" aria-hidden="true"></span><span id="dirty-text">Sin cambios</span></p>
+          <div class="actions">
+            <button class="btn" type="button" id="discard" style="height:38px;font-size:11.5px" disabled>Descartar</button>
+            <button class="btn btn-primary" type="button" id="save" style="min-height:38px;height:38px;font-size:11.5px" disabled>Guardar cambios</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="note">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.4" stroke="currentColor"/><path d="M8 4.8v4M8 11.2h.01" stroke="currentColor" stroke-width="1.4"/></svg>
+      <span><b>Las entradas ya emitidas conservan su precio y su sección.</b> Bajar el cupo por debajo de lo vendido no está permitido; si la noche ya no se vende, usá <b>Pausar venta</b> en lugar de tocar los cupos.</span>
+    </p>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var WEEK = [
+      { id: 'jue', name: 'Jueves', date: '9 oct', state: 'open', limit: '6', sections: [
+        { id: 'basica', name: 'Básica', desc: 'Pista y barra principal', price: 12000, cap: 320, sold: 96, on: true },
+        { id: 'vip', name: 'VIP', desc: 'Planta alta y barra propia', price: 22000, cap: 120, sold: 38, on: true },
+        { id: 'black', name: 'Black', desc: 'Box privado, servicio de mesa', price: 34000, cap: 60, sold: 12, on: true }
+      ]},
+      { id: 'vie', name: 'Viernes', date: '10 oct · hoy', state: 'open', limit: '6', sections: [
+        { id: 'basica', name: 'Básica', desc: 'Pista y barra principal', price: 12000, cap: 320, sold: 187, on: true },
+        { id: 'vip', name: 'VIP', desc: 'Planta alta y barra propia', price: 22000, cap: 120, sold: 72, on: true },
+        { id: 'black', name: 'Black', desc: 'Box privado, servicio de mesa', price: 34000, cap: 60, sold: 22, on: true }
+      ]},
+      { id: 'sab', name: 'Sábado', date: '11 oct', state: 'open', limit: '6', sections: [
+        { id: 'basica', name: 'Básica', desc: 'Pista y barra principal', price: 14000, cap: 320, sold: 264, on: true },
+        { id: 'vip', name: 'VIP', desc: 'Planta alta y barra propia', price: 26000, cap: 120, sold: 120, on: true },
+        { id: 'black', name: 'Black', desc: 'Box privado, servicio de mesa', price: 38000, cap: 60, sold: 41, on: true }
+      ]},
+      { id: 'dom', name: 'Domingo', date: '12 oct', state: 'open', limit: '6', sections: [
+        { id: 'basica', name: 'Básica', desc: 'Pista y barra principal', price: 10000, cap: 320, sold: 41, on: true },
+        { id: 'vip', name: 'VIP', desc: 'Planta alta y barra propia', price: 18000, cap: 120, sold: 17, on: true },
+        { id: 'black', name: 'Black', desc: 'Box privado, servicio de mesa', price: 28000, cap: 60, sold: 6, on: true }
+      ]}
+    ];
+
+    var index = 2;
+    var draft = null;
+    var listEl = document.getElementById('night-list');
+    var rowsEl = document.getElementById('sec-rows');
+    var titleEl = document.getElementById('editor-h');
+    var subEl = document.getElementById('editor-sub');
+    var stateEl = document.getElementById('editor-state');
+    var toggleBtn = document.getElementById('toggle-sale');
+    var dirtyEl = document.getElementById('dirty');
+    var dirtyText = document.getElementById('dirty-text');
+    var saveBtn = document.getElementById('save');
+    var discardBtn = document.getElementById('discard');
+    var limitEl = document.getElementById('limit');
+
+    function clone(value) { return JSON.parse(JSON.stringify(value)); }
+    function money(n) { return '$' + new Intl.NumberFormat('es-AR').format(n); }
+
+    function totals(night) {
+      var sold = 0, cap = 0, gross = 0;
+      night.sections.forEach(function (s) { sold += s.sold; cap += s.cap; gross += s.sold * s.price; });
+      return { sold: sold, cap: cap, gross: gross };
+    }
+
+    function isDirty() { return JSON.stringify(draft) !== JSON.stringify(WEEK[index]); }
+
+    function renderList() {
+      listEl.innerHTML = WEEK.map(function (night, i) {
+        var t = totals(night);
+        var pct = Math.round((t.sold / t.cap) * 100);
+        return '<button class="pick" type="button" data-night="' + i + '" aria-pressed="' + (i === index) + '">' +
+          '<span class="n">' + night.name + '</span>' +
+          '<span class="t">' + t.sold + '/' + t.cap + '</span>' +
+          '<span class="d">' + night.date + '</span>' +
+          '<span class="t">' + (night.state === 'open' ? 'Vendiendo' : 'Pausada') + '</span>' +
+          '<span class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
+        '</button>';
+      }).join('');
+    }
+
+    function renderEditor() {
+      var night = draft;
+      titleEl.textContent = night.name + ' ' + night.date;
+      var t = totals(night);
+      subEl.textContent = t.sold + ' de ' + t.cap + ' vendidas · ' + money(t.gross) + ' en entradas';
+      stateEl.innerHTML = night.state === 'open'
+        ? '<span class="chip ok"><span class="dot" aria-hidden="true"></span>Venta abierta</span>'
+        : '<span class="chip stop"><span class="dot" aria-hidden="true"></span>Venta pausada</span>';
+      toggleBtn.textContent = night.state === 'open' ? 'Pausar venta' : 'Reabrir venta';
+      limitEl.value = night.limit;
+
+      rowsEl.innerHTML = night.sections.map(function (s, i) {
+        var avail = s.cap - s.sold;
+        var invalid = avail < 0;
+        return '<div class="sec-row' + (s.on ? '' : ' off') + '">' +
+          '<div class="sec-id">' +
+            '<b>' + s.name + '</b><span>' + s.desc + '</span>' +
+            '<button class="switch" type="button" role="switch" aria-checked="' + s.on + '" data-toggle="' + i + '" aria-label="Vender ' + s.name + '">' +
+              '<span class="rail" aria-hidden="true"><i></i></span>' + (s.on ? 'Se vende' : 'No se vende') +
+            '</button>' +
+          '</div>' +
+          '<div>' +
+            '<div class="field"><span class="pre" aria-hidden="true">$</span>' +
+              '<input class="money" type="text" inputmode="numeric" value="' + money(s.price) + '" data-price="' + i + '" aria-label="Precio de ' + s.name + '" autocomplete="off">' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<input type="number" min="0" step="10" value="' + s.cap + '" data-cap="' + i + '" aria-label="Cupo de ' + s.name + '" aria-invalid="' + invalid + '"' +
+              (invalid ? ' aria-describedby="err-' + i + '"' : '') + '>' +
+            (invalid ? '<span class="err" id="err-' + i + '">Menor a las ' + s.sold + ' ya vendidas</span>' : '') +
+          '</div>' +
+          '<div class="sold"><b>' + s.sold + '</b></div>' +
+          '<div class="avail"><b class="' + (avail === 0 ? 'zero' : '') + '">' + avail + '</b></div>' +
+        '</div>';
+      }).join('');
+
+      rowsEl.querySelectorAll('[data-price]').forEach(function (input) {
+        var section = draft.sections[Number(input.dataset.price)];
+        input.addEventListener('input', function () {
+          section.price = Math.max(0, Number(input.value.replace(/[^0-9]/g, '')) || 0);
+          refresh();
+        });
+        input.addEventListener('blur', function () {
+          input.value = money(section.price);
+        });
+      });
+      rowsEl.querySelectorAll('[data-cap]').forEach(function (input) {
+        input.addEventListener('input', function () {
+          draft.sections[Number(input.dataset.cap)].cap = Math.max(0, Number(input.value) || 0);
+          refresh();
+        });
+      });
+      rowsEl.querySelectorAll('[data-toggle]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var section = draft.sections[Number(button.dataset.toggle)];
+          section.on = !section.on;
+          refresh();
+        });
+      });
+    }
+
+    function refresh() {
+      var t = totals(draft);
+      subEl.textContent = t.sold + ' de ' + t.cap + ' vendidas · ' + money(t.gross) + ' en entradas';
+      var dirty = isDirty();
+      var blocked = draft.sections.some(function (s) { return s.cap < s.sold; });
+      dirtyEl.classList.toggle('clean', !dirty);
+      dirtyText.textContent = blocked
+        ? 'Revisá los cupos marcados'
+        : dirty ? 'Cambios sin guardar' : 'Sin cambios';
+      saveBtn.disabled = !dirty || blocked;
+      discardBtn.disabled = !dirty;
+      var availEls = rowsEl.querySelectorAll('.avail b');
+      var count = 0;
+      draft.sections.forEach(function (s, i) {
+        var el = availEls[i];
+        if (!el) return;
+        var avail = s.cap - s.sold;
+        el.textContent = avail;
+        el.classList.toggle('zero', avail === 0);
+        var row = el.closest('.sec-row');
+        if (row) row.classList.toggle('off', !s.on);
+        var sw = row && row.querySelector('.switch');
+        if (sw) {
+          sw.setAttribute('aria-checked', String(s.on));
+          sw.lastChild.textContent = s.on ? 'Se vende' : 'No se vende';
+        }
+        count++;
+      });
+      var invalidCaps = draft.sections.filter(function (s) { return s.cap < s.sold; }).length;
+      void invalidCaps;
+    }
+
+    function select(i) {
+      if (isDirty() && !window.confirm('Hay cambios sin guardar en esta noche. ¿Descartarlos?')) return;
+      index = i;
+      draft = clone(WEEK[i]);
+      renderList();
+      renderEditor();
+      refresh();
+    }
+
+    listEl.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-night]');
+      if (button) select(Number(button.dataset.night));
+    });
+
+    limitEl.addEventListener('change', function () {
+      draft.limit = limitEl.value;
+      refresh();
+    });
+
+    toggleBtn.addEventListener('click', function () {
+      draft.state = draft.state === 'open' ? 'paused' : 'open';
+      renderEditor();
+      refresh();
+    });
+
+    saveBtn.addEventListener('click', function () {
+      WEEK[index] = clone(draft);
+      renderList();
+      renderEditor();
+      refresh();
+    });
+
+    discardBtn.addEventListener('click', function () {
+      draft = clone(WEEK[index]);
+      renderEditor();
+      refresh();
+    });
+
+    draft = clone(WEEK[index]);
+    renderList();
+    renderEditor();
+    refresh();
+  })();
+</script>
+</body>
+</html>

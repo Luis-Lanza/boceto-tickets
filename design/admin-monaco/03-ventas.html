@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONACO — Ventas</title>
+<style>
+  :root{
+    --monaco-black:#0B0705;
+    --monaco-black-warm:#130A07;
+    --monaco-surface:#1A110C;
+    --monaco-surface-2:#231610;
+    --monaco-marble:#2A1A12;
+
+    --gold-900:#6E4A1F;
+    --gold-700:#9F7642;
+    --gold-500:#CFA76B;
+    --gold-300:#EAD09F;
+    --gold-100:#FFF4DB;
+    --gold-gradient:linear-gradient(100deg,#7E5420 0%,#C79A57 22%,#F8E4B4 50%,#C79A57 78%,#7E5420 100%);
+
+    --red-500:#BE1D0D;
+    --red-400:#EF0B06;
+
+    --ink:#F7EFE3;
+    --ink-muted:#B7A794;
+    --ink-dim:#8A7B69;
+    --paper:#FBF7EE;
+    --paper-ink:#1A1209;
+
+    --line:rgba(232,200,150,.14);
+    --line-strong:rgba(232,200,150,.30);
+    --gold-glow:rgba(207,167,107,.18);
+    --shadow-card:0 30px 60px -30px rgba(0,0,0,.9);
+    --focus:0 0 0 2px #0B0705, 0 0 0 4px #CFA76B;
+
+    --font-display:ui-serif, Georgia, "Times New Roman", serif;
+    --font-ui:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --track-lounge:.42em;
+    --radius-1:2px;
+    --radius-2:4px;
+    --radius-pill:999px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--monaco-black);color:var(--ink);font-family:var(--font-ui);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  :focus-visible{outline:0;box-shadow:var(--focus);border-radius:var(--radius-1)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  .app{display:grid;grid-template-columns:248px 1fr;height:100%;overflow:hidden}
+
+  /* ---------- sidebar ---------- */
+  .side{background:var(--monaco-black-warm);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .side-top{padding:20px 20px 18px;border-bottom:1px solid var(--line)}
+  .lockup{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+  .lockup .brand-img{display:block;height:26px;width:auto;flex:none}
+  .lockup .wm{display:grid;line-height:1}
+  .lockup .wm b{font-family:var(--font-display);font-size:15px;letter-spacing:.16em;font-weight:600;background:var(--gold-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lockup .wm i{font-style:normal;font-size:8.5px;letter-spacing:var(--track-lounge);color:var(--gold-700);margin-top:4px;text-transform:uppercase}
+  .side-tag{margin-top:16px;display:inline-flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim)}
+  .side-tag .dot{width:6px;height:6px;border-radius:var(--radius-pill);background:var(--gold-500)}
+  nav{padding:14px 12px;display:grid;gap:2px;align-content:start}
+  nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;text-decoration:none;color:var(--ink-muted);border-radius:var(--radius-1);border:1px solid transparent;font-size:13.5px;transition:background .15s ease,color .15s ease,border-color .15s ease}
+  nav a:hover{background:rgba(232,200,150,.06);color:var(--ink)}
+  nav a[aria-current="page"]{background:rgba(207,167,107,.10);border-color:var(--line-strong);color:var(--ink);box-shadow:inset 2px 0 0 var(--gold-500)}
+  nav a svg{flex:none;opacity:.85}
+  nav a .count{margin-left:auto;font-size:11px;color:var(--gold-300);font-variant-numeric:tabular-nums;background:rgba(207,167,107,.12);border:1px solid var(--line);border-radius:var(--radius-2);padding:0 5px;line-height:17px}
+  nav a .soon{margin-left:auto;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)}
+  .side-foot{margin-top:auto;padding:14px 18px 18px;border-top:1px solid var(--line)}
+  .who{display:flex;align-items:center;gap:10px}
+  .who .av{width:30px;height:30px;flex:none;border:1px solid var(--line-strong);border-radius:var(--radius-1);display:grid;place-items:center;font-family:var(--font-display);font-size:13px;color:var(--gold-300);background:var(--monaco-surface)}
+  .who b{display:block;font-size:12.5px;font-weight:600}
+  .who span{display:block;font-size:11px;color:var(--ink-dim)}
+
+  /* ---------- main ---------- */
+  main{padding:20px 32px 20px;min-width:0;min-height:0;overflow:auto}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:12px}
+  .eyebrow{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-700);margin:0 0 7px}
+  h1{margin:0;font-family:var(--font-display);font-size:30px;font-weight:500;letter-spacing:.01em}
+  .page-head p{margin:6px 0 0;color:var(--ink-muted);font-size:13px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 18px;border-radius:var(--radius-1);border:1px solid var(--line-strong);background:transparent;color:var(--ink);font-family:var(--font-ui);font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .15s ease,filter .15s ease}
+  .btn:hover{background:rgba(232,200,150,.08)}
+  .btn-primary{border:0;background:var(--gold-gradient);color:var(--paper-ink)}
+  .btn-primary:hover{filter:brightness(1.05);background:var(--gold-gradient)}
+  .btn-sm{height:34px;min-height:34px;padding:0 12px;font-size:11px;letter-spacing:.04em}
+
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:12px}
+  .kpi{background:var(--monaco-surface);border:1px solid var(--line);border-radius:var(--radius-1);padding:11px 16px}
+  .kpi .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);margin:0}
+  .kpi .v{font-family:var(--font-display);font-size:23px;font-weight:500;margin:6px 0 0;font-variant-numeric:tabular-nums}
+  .kpi .sub{margin:4px 0 0;font-size:11px;color:var(--ink-muted)}
+  .kpi.accent{border-color:var(--line-strong)}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  .card{background:var(--monaco-surface);border:1px solid var(--line);border-radius:var(--radius-1)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .card-head h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .card-head .meta{font-size:11.5px;color:var(--ink-dim);margin:0}
+
+  /* toolbar */
+  .toolbar{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tabs{display:flex;gap:2px;background:var(--monaco-black-warm);border:1px solid var(--line);border-radius:var(--radius-1);padding:2px}
+  .tab{
+    display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:0;background:none;cursor:pointer;
+    color:var(--ink-muted);font-family:var(--font-ui);font-size:11.5px;font-weight:600;border-radius:1px;
+    letter-spacing:.03em;transition:background .15s ease,color .15s ease;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{background:rgba(207,167,107,.14);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+  .tab .n{font-variant-numeric:tabular-nums;color:var(--ink-dim);font-size:11px}
+  .tab[aria-selected="true"] .n{color:var(--gold-300)}
+  .search{margin-left:auto;position:relative;display:flex;align-items:center}
+  .search svg{position:absolute;left:10px;color:var(--ink-dim);pointer-events:none}
+  .search input{
+    width:230px;height:36px;background:var(--monaco-black-warm);border:1px solid var(--line-strong);
+    border-radius:var(--radius-1);color:var(--ink);font-family:var(--font-ui);font-size:12.5px;padding:0 10px 0 31px;
+  }
+  .search input::placeholder{color:var(--ink-dim)}
+  .search input:hover{border-color:var(--gold-700)}
+
+  /* table */
+  .table-scroll{max-height:430px;overflow:auto}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  th,td{text-align:left;padding:10px 9px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  thead th{position:sticky;top:0;z-index:1;background:var(--monaco-surface);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-dim);font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody tr{border-bottom:1px solid rgba(232,200,150,.07);transition:background .15s ease}
+  tbody tr:last-child{border-bottom:0}
+  tbody tr:hover{background:rgba(232,200,150,.04)}
+  .code{font-family:var(--font-ui);font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .code span{display:block;font-size:10.5px;color:var(--ink-dim);margin-top:1px}
+  .buyer b{display:block;font-size:12.5px;font-weight:600}
+  .buyer span{display:block;font-size:11px;color:var(--ink-dim)}
+  .sect{font-size:12px}
+  .sect i{font-style:normal;display:inline-block;width:6px;height:6px;margin-right:6px;vertical-align:1px;border-radius:1px}
+  .sect .b{background:var(--gold-700)}
+  .sect .v{background:var(--gold-300)}
+  .sect .k{background:var(--gold-100)}
+  .qty,.amt{font-variant-numeric:tabular-nums;text-align:right}
+  .qty{font-size:12.5px;color:var(--ink-muted)}
+  .amt{font-size:12.5px}
+  .amt small{display:block;font-size:10px;color:var(--ink-dim)}
+  .row-actions{display:flex;gap:6px;justify-content:flex-end}
+  .icon-btn{
+    width:30px;height:30px;display:grid;place-items:center;background:none;border:1px solid var(--line);
+    border-radius:var(--radius-1);color:var(--ink-muted);cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .icon-btn:hover{background:rgba(232,200,150,.08);color:var(--ink);border-color:var(--line-strong)}
+
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:var(--radius-2);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;white-space:nowrap;border:1px solid}
+  .chip .dot{width:5px;height:5px;border-radius:var(--radius-pill)}
+  .chip.ok{color:var(--gold-300);background:rgba(207,167,107,.14);border-color:rgba(207,167,107,.40)}
+  .chip.ok .dot{background:var(--gold-500)}
+  .chip.warn{color:var(--gold-100);background:rgba(159,118,66,.22);border-color:rgba(159,118,66,.55)}
+  .chip.warn .dot{background:var(--gold-300)}
+  .chip.stop{color:var(--ink);background:rgba(190,29,13,.16);border-color:rgba(190,29,13,.45)}
+  .chip.stop .dot{background:var(--red-400)}
+  .chip.off{color:var(--ink-muted);background:rgba(138,123,105,.12);border-color:rgba(138,123,105,.32)}
+  .chip.off .dot{background:var(--ink-dim)}
+
+  .table-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-dim)}
+  .empty{padding:34px 18px;text-align:center;color:var(--ink-muted);font-size:13px}
+  .empty b{display:block;font-family:var(--font-display);font-size:17px;color:var(--ink);margin-bottom:6px;font-weight:500}
+
+  /* aside */
+  .aside{display:grid;gap:16px}
+  .melt{padding:4px 0 2px}
+  .melt-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 18px;border-bottom:1px solid rgba(232,200,150,.07)}
+  .melt-row:last-child{border-bottom:0}
+  .melt-row .k{font-size:12px;color:var(--ink-muted)}
+  .melt-row .v{font-family:var(--font-display);font-size:15px;font-variant-numeric:tabular-nums}
+  .melt-row .v.muted{color:var(--ink-dim);font-size:13px}
+  .melt-row .v.warn{color:var(--gold-100)}
+  .aside-foot{padding:12px 18px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-dim);line-height:1.45}
+
+  .sell{padding:13px 18px 12px;display:grid;gap:9px}
+  .sell .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sell label{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:5px}
+  .sell select,.sell input{
+    width:100%;height:38px;background:var(--monaco-black-warm);border:1px solid var(--line-strong);
+    border-radius:var(--radius-1);color:var(--ink);font-family:var(--font-ui);font-size:13px;padding:0 9px;
+  }
+  .sell .total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-top:4px}
+  .sell .total span{font-size:11.5px;color:var(--ink-muted)}
+  .sell .total b{font-family:var(--font-display);font-size:19px;font-weight:500;font-variant-numeric:tabular-nums}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side" aria-label="Navegación del panel">
+    <div class="side-top">
+      <a class="lockup" href="#" aria-label="MONACO Lounge, inicio del panel">
+        <img class="brand-img" src="data:image/png;base64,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" alt="">
+        <span class="wm"><b>MÓNACO</b><i>Lounge</i></span>
+      </a>
+      <p class="side-tag"><span class="dot" aria-hidden="true"></span>Panel de administración</p>
+    </div>
+    <nav aria-label="Secciones">
+      <a href="#">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" stroke="currentColor"/><rect x="9.5" y="1.5" width="5" height="5" stroke="currentColor"/><rect x="1.5" y="9.5" width="5" height="5" stroke="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" stroke="currentColor"/></svg>
+        Tablero
+      </a>
+      <a href="#">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" stroke="currentColor"/><path d="M1.5 6.5h13M5 3v10M8.5 3v10" stroke="currentColor" opacity=".5"/></svg>
+        Noches y precios
+      </a>
+      <a href="#" aria-current="page">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 12.5V9M6 12.5V6M10 12.5V3.5M14 12.5h-13" stroke="currentColor"/></svg>
+        Ventas <span class="count">117</span>
+      </a>
+      <a href="#">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="9" height="11" stroke="currentColor"/><path d="M11 5.5h1.6L15 8v5.5h-4" stroke="currentColor"/><circle cx="4.5" cy="13" r="1.2" stroke="currentColor"/><circle cx="12" cy="13" r="1.2" stroke="currentColor"/></svg>
+        Puerta <span class="count">164</span>
+      </a>
+      <a href="#">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 14V2.5h8V14M4 14h8M8 6.5v3M6.5 8h3" stroke="currentColor"/></svg>
+        Reportes <span class="soon">pronto</span>
+      </a>
+    </nav>
+    <div class="side-foot">
+      <div class="who">
+        <span class="av" aria-hidden="true">MF</span>
+        <span><b>Marco Ferreyra</b><span>Administrador · MONACO</span></span>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Viernes 10 de octubre · en vivo</p>
+        <h1>Ventas</h1>
+        <p>Todas las órdenes de la noche. Los montos incluyen el 6% de cargo por servicio.</p>
+      </div>
+      <div><button class="btn" type="button">Exportar CSV</button></div>
+    </div>
+
+    <section class="summary" aria-label="Resumen de la noche">
+      <article class="kpi accent">
+        <p class="k">Recaudado hoy</p>
+        <p class="v">$4.576.000</p>
+        <p class="sub">117 órdenes · 281 entradas</p>
+      </article>
+      <article class="kpi">
+        <p class="k">Cargo por servicio</p>
+        <p class="v">$274.560</p>
+        <p class="sub">6% sobre el total de entradas</p>
+      </article>
+      <article class="kpi">
+        <p class="k">Acreditado en MP</p>
+        <p class="v">$4.302.000</p>
+        <p class="sub">$274.000 en tránsito · 1 día hábil</p>
+      </article>
+      <article class="kpi">
+        <p class="k">Vendido en puerta</p>
+        <p class="v">$186.000</p>
+        <p class="sub">11 entradas · efectivo y tarjeta</p>
+      </article>
+    </section>
+
+    <div class="cols">
+      <section class="card" aria-labelledby="ventas-h">
+        <div class="card-head">
+          <h2 id="ventas-h">Órdenes</h2>
+          <p class="meta">Actualizado 23:52</p>
+        </div>
+
+        <div class="toolbar">
+          <div class="tabs" role="tablist" aria-label="Filtrar por estado del pago">
+            <button class="tab" role="tab" aria-selected="true" data-filter="all">Todas <span class="n">117</span></button>
+            <button class="tab" role="tab" aria-selected="false" data-filter="approved">Aprobadas <span class="n">112</span></button>
+            <button class="tab" role="tab" aria-selected="false" data-filter="pending">Pendientes <span class="n">1</span></button>
+            <button class="tab" role="tab" aria-selected="false" data-filter="rejected">Rechazadas <span class="n">3</span></button>
+            <button class="tab" role="tab" aria-selected="false" data-filter="refunded">Reembolsadas <span class="n">1</span></button>
+          </div>
+          <div class="search">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor"/><path d="M10.4 10.4 14 14" stroke="currentColor"/></svg>
+            <label class="sr" for="q">Buscar por nombre, orden o entrada</label>
+            <input id="q" type="search" placeholder="Buscar nombre, orden o MN-" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="table-scroll">
+        <table>
+          <caption>Órdenes de la noche del viernes 10 de octubre</caption>
+          <colgroup>
+            <col style="width:84px"><col style="width:144px"><col style="width:78px">
+            <col style="width:62px"><col style="width:100px"><col style="width:112px">
+            <col style="width:134px"><col style="width:66px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Orden</th>
+              <th scope="col">Comprador</th>
+              <th scope="col">Sección</th>
+              <th scope="col" class="qty">Cant.</th>
+              <th scope="col" class="qty">Monto</th>
+              <th scope="col">Pago</th>
+              <th scope="col">Puerta</th>
+              <th scope="col"><span class="sr">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody id="orders">
+            <tr data-state="approved" data-search="8848 valentina ortiz mn-91c4 básica">
+              <td class="code">MP 8848<span class="hour">23:51</span></td>
+              <td class="buyer"><b>Valentina Ortiz</b><span>MN-91C4</span></td>
+              <td class="sect"><i class="b" aria-hidden="true"></i>Básica</td>
+              <td class="qty">3</td>
+              <td class="amt">$38.160<small>cargo $2.160</small></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Aprobado</span></td>
+              <td><span class="chip warn"><span class="dot" aria-hidden="true"></span>En puerta</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8848"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Reenviar la entrada de MP 8848"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8V2.8l11 5.2-11 5.2V8Z" stroke="currentColor"/></svg></button></div></td>
+            </tr>
+            <tr data-state="approved" data-search="8847 bruno acosta mn-8a17 black">
+              <td class="code">MP 8847<span class="hour">23:50</span></td>
+              <td class="buyer"><b>Bruno Acosta</b><span>MN-8A17</span></td>
+              <td class="sect"><i class="k" aria-hidden="true"></i>Black</td>
+              <td class="qty">2</td>
+              <td class="amt">$72.080<small>cargo $4.080</small></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Aprobado</span></td>
+              <td><span class="chip off"><span class="dot" aria-hidden="true"></span>Sin ingresar</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8847"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Reenviar la entrada de MP 8847"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8V2.8l11 5.2-11 5.2V8Z" stroke="currentColor"/></svg></button></div></td>
+            </tr>
+            <tr data-state="approved" data-search="8846 lucía ferrer mn-91c4 vip">
+              <td class="code">MP 8846<span class="hour">23:48</span></td>
+              <td class="buyer"><b>Lucía Ferrer</b><span>MN-91C4</span></td>
+              <td class="sect"><i class="v" aria-hidden="true"></i>VIP</td>
+              <td class="qty">2</td>
+              <td class="amt">$46.640<small>cargo $2.640</small></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Aprobado</span></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Ingresó 23:52</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8846"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Reenviar la entrada de MP 8846"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8V2.8l11 5.2-11 5.2V8Z" stroke="currentColor"/></svg></button></div></td>
+            </tr>
+            <tr data-state="approved" data-search="8845 tomás quiroga mn-4f82 básica">
+              <td class="code">MP 8845<span class="hour">23:41</span></td>
+              <td class="buyer"><b>Tomás Quiroga</b><span>MN-4F82</span></td>
+              <td class="sect"><i class="b" aria-hidden="true"></i>Básica</td>
+              <td class="qty">4</td>
+              <td class="amt">$50.880<small>cargo $2.880</small></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Aprobado</span></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Ingresó 23:47</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8845"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Reenviar la entrada de MP 8845"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8V2.8l11 5.2-11 5.2V8Z" stroke="currentColor"/></svg></button></div></td>
+            </tr>
+            <tr data-state="approved" data-search="8844 sofía blanco mn-7d21 black">
+              <td class="code">MP 8844<span class="hour">23:36</span></td>
+              <td class="buyer"><b>Sofía Blanco</b><span>MN-7D21</span></td>
+              <td class="sect"><i class="k" aria-hidden="true"></i>Black</td>
+              <td class="qty">1</td>
+              <td class="amt">$36.040<small>cargo $2.040</small></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Aprobado</span></td>
+              <td><span class="chip warn"><span class="dot" aria-hidden="true"></span>En puerta</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8844"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Reenviar la entrada de MP 8844"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8V2.8l11 5.2-11 5.2V8Z" stroke="currentColor"/></svg></button></div></td>
+            </tr>
+            <tr data-state="approved" data-search="8843 julián medina mn-2b90 básica">
+              <td class="code">MP 8843<span class="hour">23:31</span></td>
+              <td class="buyer"><b>Julián Medina</b><span>MN-2B90</span></td>
+              <td class="sect"><i class="b" aria-hidden="true"></i>Básica</td>
+              <td class="qty">6</td>
+              <td class="amt">$76.320<small>cargo $4.320</small></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Aprobado</span></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Ingresó 23:38</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8843"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Reenviar la entrada de MP 8843"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8V2.8l11 5.2-11 5.2V8Z" stroke="currentColor"/></svg></button></div></td>
+            </tr>
+            <tr data-state="approved" data-search="8842 camila rossi mn-3ce5 vip">
+              <td class="code">MP 8842<span class="hour">23:22</span></td>
+              <td class="buyer"><b>Camila Rossi</b><span>MN-3CE5</span></td>
+              <td class="sect"><i class="v" aria-hidden="true"></i>VIP</td>
+              <td class="qty">2</td>
+              <td class="amt">$46.640<small>cargo $2.640</small></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Aprobado</span></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Ingresó 23:40</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8842"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Reenviar la entrada de MP 8842"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8V2.8l11 5.2-11 5.2V8Z" stroke="currentColor"/></svg></button></div></td>
+            </tr>
+            <tr data-state="pending" data-search="8841 ramiro sosa mn-5e31 vip">
+              <td class="code">MP 8841<span class="hour">23:14</span></td>
+              <td class="buyer"><b>Ramiro Sosa</b><span>MN-5E31</span></td>
+              <td class="sect"><i class="v" aria-hidden="true"></i>VIP</td>
+              <td class="qty">2</td>
+              <td class="amt">$46.640<small>cargo $2.640</small></td>
+              <td><span class="chip warn"><span class="dot" aria-hidden="true"></span>Pendiente 38 min</span></td>
+              <td><span class="chip off"><span class="dot" aria-hidden="true"></span>Sin ingresar</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8841"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Liberar el cupo de MP 8841"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3"/></svg></button></div></td>
+            </tr>
+            <tr data-state="approved" data-search="8840 andrés paz mn-6a0d básica">
+              <td class="code">MP 8840<span class="hour">23:07</span></td>
+              <td class="buyer"><b>Andrés Paz</b><span>MN-6A0D</span></td>
+              <td class="sect"><i class="b" aria-hidden="true"></i>Básica</td>
+              <td class="qty">2</td>
+              <td class="amt">$25.440<small>cargo $1.440</small></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Aprobado</span></td>
+              <td><span class="chip ok"><span class="dot" aria-hidden="true"></span>Ingresó 23:44</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8840"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Reenviar la entrada de MP 8840"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8V2.8l11 5.2-11 5.2V8Z" stroke="currentColor"/></svg></button></div></td>
+            </tr>
+            <tr data-state="rejected" data-search="8839 nadia correa mn-0c58 vip">
+              <td class="code">MP 8839<span class="hour">23:02</span></td>
+              <td class="buyer"><b>Nadia Correa</b><span>MN-0C58</span></td>
+              <td class="sect"><i class="v" aria-hidden="true"></i>VIP</td>
+              <td class="qty">1</td>
+              <td class="amt">$23.320<small>cargo $1.320</small></td>
+              <td><span class="chip stop"><span class="dot" aria-hidden="true"></span>Rechazado</span></td>
+              <td><span class="chip off"><span class="dot" aria-hidden="true"></span>No aplica</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8839"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Reenviar la entrada de MP 8839"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8V2.8l11 5.2-11 5.2V8Z" stroke="currentColor"/></svg></button></div></td>
+            </tr>
+            <tr data-state="refunded" data-search="8836 ignacio vera mn-1e77 básica">
+              <td class="code">MP 8836<span class="hour">22:41</span></td>
+              <td class="buyer"><b>Ignacio Vera</b><span>MN-1E77</span></td>
+              <td class="sect"><i class="b" aria-hidden="true"></i>Básica</td>
+              <td class="qty">2</td>
+              <td class="amt">$25.440<small>cargo $1.440</small></td>
+              <td><span class="chip off"><span class="dot" aria-hidden="true"></span>Reembolsado</span></td>
+              <td><span class="chip off"><span class="dot" aria-hidden="true"></span>Entrada anulada</span></td>
+              <td><div class="row-actions"><button class="icon-btn" type="button" aria-label="Ver la orden MP 8836"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg></button><button class="icon-btn" type="button" aria-label="Reenviar la entrada de MP 8836"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8V2.8l11 5.2-11 5.2V8Z" stroke="currentColor"/></svg></button></div></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="empty" id="empty" hidden>
+          <b>Ninguna orden coincide</b>
+          Probá con otro nombre, otro número de orden o quitá el filtro.
+        </div>
+
+        <div class="table-foot">
+          <span id="rows-note">Mostrando 11 de 117 órdenes · las últimas de la noche</span>
+          <button class="btn btn-sm" type="button">Ver todas</button>
+        </div>
+      </section>
+
+      <div class="aside">
+        <section class="card" aria-labelledby="melt-h">
+          <div class="card-head">
+            <h2 id="melt-h">Mercado Pago</h2>
+            <p class="meta">Viernes 10</p>
+          </div>
+          <div class="melt">
+            <div class="melt-row"><span class="k">Cobrado</span><span class="v">$4.576.000</span></div>
+            <div class="melt-row"><span class="k">Acreditado</span><span class="v">$4.302.000</span></div>
+            <div class="melt-row"><span class="k">En tránsito</span><span class="v warn">$274.000</span></div>
+            <div class="melt-row"><span class="k">Órdenes del 9 oct sin liquidar</span><span class="v muted">2 · $58.000</span></div>
+          </div>
+          <p class="aside-foot">El panel muestra lo cobrado. Mercado Pago acredita al día hábil siguiente antes de las 18:00.</p>
+        </section>
+
+        <section class="card" aria-labelledby="sell-h">
+          <div class="card-head">
+            <h2 id="sell-h">Vender en puerta</h2>
+            <p class="meta">Efectivo o tarjeta</p>
+          </div>
+          <div class="sell">
+            <div class="row">
+              <div>
+                <label for="sell-sect">Sección</label>
+                <select id="sell-sect">
+                  <option>Básica</option>
+                  <option>VIP</option>
+                  <option>Black</option>
+                </select>
+              </div>
+              <div>
+                <label for="sell-qty">Cantidad</label>
+                <input id="sell-qty" type="number" min="1" max="6" value="1">
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="sell-pay">Medio de pago</label>
+                <select id="sell-pay">
+                  <option>Efectivo</option>
+                  <option>Tarjeta</option>
+                </select>
+              </div>
+              <div>
+                <label for="sell-name">Nombre</label>
+                <input id="sell-name" type="text" placeholder="Opcional" autocomplete="off">
+              </div>
+            </div>
+            <div class="total"><span>Total con cargo</span><b id="sell-total">$12.720</b></div>
+            <button class="btn btn-primary" type="button" style="width:100%">Emitir entrada</button>
+            <p class="aside-foot" style="padding:0;border:0">Si no hay señal, se emite igual: el QR queda firmado y se sincroniza al volver la conexión.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#orders tr'));
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
+    var query = document.getElementById('q');
+    var empty = document.getElementById('empty');
+    var note = document.getElementById('rows-note');
+    var filter = 'all';
+
+    function apply() {
+      var term = (query.value || '').trim().toLowerCase();
+      var shown = 0;
+      rows.forEach(function (row) {
+        var byState = filter === 'all' || row.dataset.state === filter;
+        var byText = !term || (row.dataset.search || '').indexOf(term) !== -1;
+        var visible = byState && byText;
+        row.hidden = !visible;
+        if (visible) shown++;
+      });
+      empty.hidden = shown !== 0;
+      note.textContent = shown === 0
+        ? 'Sin resultados'
+        : 'Mostrando ' + shown + ' de 117 órdenes' + (filter === 'all' && !term ? ' · las últimas de la noche' : '');
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (other) { other.setAttribute('aria-selected', String(other === tab)); });
+        filter = tab.dataset.filter;
+        apply();
+      });
+    });
+
+    query.addEventListener('input', apply);
+
+    var PRICES = { 'Básica': 12000, 'VIP': 22000, 'Black': 34000 };
+    var sect = document.getElementById('sell-sect');
+    var qty = document.getElementById('sell-qty');
+    var total = document.getElementById('sell-total');
+    function recompute() {
+      var n = Math.min(6, Math.max(1, Number(qty.value) || 1));
+      var gross = PRICES[sect.value] * n;
+      total.textContent = '$' + new Intl.NumberFormat('es-AR').format(Math.round(gross * 1.06));
+    }
+    sect.addEventListener('change', recompute);
+    qty.addEventListener('input', recompute);
+    recompute();
+  })();
+</script>
+</body>
+</html>

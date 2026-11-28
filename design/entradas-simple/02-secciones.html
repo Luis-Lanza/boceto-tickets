@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONACO — Sáb 11 oct · Elegí tu sección</title>
+<style>
+  :root{
+    --monaco-black:#0B0705;
+    --monaco-black-warm:#130A07;
+    --monaco-surface:#1A110C;
+    --monaco-surface-2:#231610;
+    --monaco-marble:#2A1A12;
+    --monaco-ember:#A74A2A;
+
+    --gold-900:#6E4A1F;
+    --gold-700:#9F7642;
+    --gold-500:#CFA76B;
+    --gold-300:#EAD09F;
+    --gold-100:#FFF4DB;
+    --gold-gradient:linear-gradient(100deg,#7E5420 0%,#C79A57 22%,#F8E4B4 50%,#C79A57 78%,#7E5420 100%);
+
+    --red-500:#BE1D0D;
+    --red-glow:rgba(239,11,6,.30);
+
+    --ink:#F7EFE3;
+    --ink-muted:#B7A794;
+    --ink-dim:#8A7B69;
+    --paper:#FBF7EE;
+    --paper-ink:#1A1209;
+
+    --line:rgba(232,200,150,.14);
+    --line-strong:rgba(232,200,150,.30);
+    --gold-glow:rgba(207,167,107,.18);
+    --shadow-gold:0 10px 30px -14px rgba(207,167,107,.45);
+    --focus:0 0 0 2px #0B0705, 0 0 0 4px #CFA76B;
+
+    --font-display:ui-serif, Georgia, "Times New Roman", serif;
+    --font-ui:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --track-lounge:.42em;
+    --radius-1:2px;
+    --radius-2:4px;
+    --max-w:1120px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--monaco-black);color:var(--ink);font-family:var(--font-ui);line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  :focus-visible{outline:0;box-shadow:var(--focus);border-radius:var(--radius-1)}
+
+  /* ---------- top ---------- */
+  .top{
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6;
+    background:rgba(11,7,5,.9);backdrop-filter:blur(14px);
+  }
+  .top-in{max-width:var(--max-w);margin:0 auto;display:flex;align-items:center;gap:22px;padding:13px 32px;min-height:66px}
+  .lockup{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+  .lockup .brand-img{display:block;height:26px;width:auto;flex:none}
+  .lockup .wm{display:grid;line-height:1}
+  .lockup .wm b{
+    font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:.1em;line-height:1;
+    color:transparent;background:var(--gold-gradient);-webkit-background-clip:text;background-clip:text;
+  }
+  .lockup .wm i{
+    font-style:normal;font-size:6.5px;letter-spacing:var(--track-lounge);text-transform:uppercase;
+    color:var(--gold-500);margin-top:3px;line-height:1;
+  }
+  .steps{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim)}
+  .steps b{color:var(--gold-300);font-weight:700}
+  .steps .sep{color:var(--line-strong)}
+  .back{
+    margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:11px 15px;
+    border:1px solid var(--line-strong);border-radius:var(--radius-1);font-size:10.5px;letter-spacing:.18em;
+    text-transform:uppercase;font-weight:700;text-decoration:none;
+  }
+  .back:hover{border-color:var(--gold-500);color:var(--gold-300)}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:var(--max-w);margin:0 auto;padding:32px 32px 64px}
+  .event{display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;margin:0 0 28px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+  .event .cal{
+    border:1px solid var(--gold-500);padding:9px 12px;text-align:center;line-height:1;flex:none;
+    background:rgba(207,167,107,.07);
+  }
+  .event .cal .d{display:block;font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--gold-300);letter-spacing:.02em}
+  .event .cal .m{display:block;font-size:8px;letter-spacing:.3em;margin-top:5px;color:var(--gold-500);font-weight:700}
+  .event h1{margin:0;font-family:var(--font-display);font-size:clamp(26px,3.2vw,36px);font-weight:700;letter-spacing:.02em;line-height:1.1}
+  .event h1 em{font-style:normal;color:var(--gold-300)}
+  .event p{margin:7px 0 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim)}
+  .event p b{color:var(--ink-muted);font-weight:600}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 366px;gap:44px;align-items:start}
+
+  .h{
+    display:flex;align-items:center;gap:12px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--gold-500);font-weight:700;margin:0 0 14px;
+  }
+  .h::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ---------- venue map ---------- */
+  .map{
+    display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:1px;margin:0 0 34px;
+    border:1px solid var(--line);background:var(--line);
+  }
+  .zone{
+    padding:13px 10px;text-align:center;line-height:1.35;background:var(--monaco-surface);
+    font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);
+    transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .zone small{display:block;font-size:9px;letter-spacing:.05em;font-weight:500;text-transform:none;opacity:.85;margin-top:3px}
+  .zone[data-active]{background:rgba(207,167,107,.13);color:var(--gold-100);box-shadow:inset 0 0 0 1px var(--gold-500)}
+
+  /* ---------- sections (radios) ---------- */
+  .secs{border:0;margin:0;padding:0;display:grid;gap:1px;background:var(--line)}
+  .sec{position:relative;display:block;cursor:pointer;background:var(--monaco-black)}
+  .sec input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+  .sec .body{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;
+    padding:20px;background:var(--monaco-surface);transition:background .15s,box-shadow .15s;
+  }
+  .sec:hover .body{background:var(--monaco-surface-2)}
+  .sec input:checked + .body{
+    background:linear-gradient(100deg,rgba(207,167,107,.11),var(--monaco-surface) 62%);
+    box-shadow:inset 0 0 0 1px var(--gold-500);
+  }
+  .sec input:focus-visible + .body{box-shadow:inset 0 0 0 1px var(--gold-500),var(--focus)}
+
+  .mark{
+    width:18px;height:18px;border:1px solid var(--line-strong);grid-area:1/1;
+    display:grid;place-items:center;transition:background .15s,border-color .15s;
+  }
+  .mark svg{opacity:0;color:var(--paper-ink)}
+  .sec input:checked + .body .mark{background:var(--gold-gradient);border-color:var(--gold-300)}
+  .sec input:checked + .body .mark svg{opacity:1}
+
+  .sec .name{
+    grid-area:1/2;font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:.02em;
+  }
+  .sec .note{grid-area:2/2;font-size:11.5px;color:var(--ink-dim);line-height:1.5;letter-spacing:.02em}
+  .sec .price{
+    grid-area:1/3/4/4;align-self:center;text-align:right;font-family:var(--font-display);
+    font-size:20px;font-weight:700;letter-spacing:.01em;color:var(--gold-300);font-variant-numeric:tabular-nums;
+  }
+  .sec .price small{
+    display:block;font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-dim);margin-top:4px;
+  }
+  .sec .stock{
+    grid-area:3/2;justify-self:start;margin-top:6px;padding:3px 8px;font-size:9px;font-weight:800;
+    letter-spacing:.14em;text-transform:uppercase;border-radius:var(--radius-2);
+    background:rgba(190,29,13,.16);border:1px solid rgba(190,29,13,.42);color:#F3B5AC;
+  }
+  .sec input:checked + .body .stock{background:rgba(207,167,107,.14);border-color:rgba(207,167,107,.38);color:var(--gold-300)}
+
+  /* ---------- quantity ---------- */
+  .qty-block{margin:32px 0 0}
+  .qty-row{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px 20px;border:1px solid var(--line);background:var(--monaco-surface);
+  }
+  .qty-row p{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim)}
+  .qty-row p b{
+    display:block;font-family:var(--font-display);font-size:16px;letter-spacing:.02em;
+    color:var(--ink);text-transform:none;margin-bottom:2px;
+  }
+  .stepper{display:inline-flex;align-items:center;border:1px solid var(--line-strong);background:rgba(0,0,0,.35)}
+  .stepper button{
+    width:48px;height:48px;border:0;background:transparent;color:var(--ink);font-size:19px;line-height:1;
+    cursor:pointer;font-family:inherit;
+  }
+  .stepper button:hover:not(:disabled){background:rgba(232,200,150,.1);color:var(--gold-300)}
+  .stepper button:disabled{color:#5B5148;cursor:not-allowed}
+  .stepper output{
+    min-width:36px;text-align:center;font-family:var(--font-display);font-size:18px;font-weight:700;
+    font-variant-numeric:tabular-nums;
+  }
+  .qty-hint{margin:11px 0 0;font-size:11px;color:var(--ink-dim);line-height:1.5}
+
+  /* ---------- summary ---------- */
+  .summary{
+    position:sticky;top:92px;border:1px solid var(--line-strong);background:var(--monaco-surface);
+    padding:22px;box-shadow:0 40px 70px -50px rgba(0,0,0,1);
+  }
+  .summary h2{
+    margin:0;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-500);font-weight:800;
+  }
+  .summary .when{margin:6px 0 0;font-family:var(--font-display);font-size:15px;color:var(--ink);letter-spacing:.01em}
+  .summary dl{margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid}
+  .summary .line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:12px;color:var(--ink-dim)}
+  .summary .line span:last-child{color:var(--ink-muted);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .summary .line.total{
+    margin-top:10px;padding-top:16px;border-top:1px solid var(--line-strong);
+    font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-500);font-weight:700;align-items:baseline;
+  }
+  .summary .line.total span:last-child{
+    font-family:var(--font-display);font-size:28px;letter-spacing:.01em;font-weight:700;color:var(--gold-300);
+  }
+
+  .pay{
+    width:100%;min-height:54px;margin:20px 0 0;padding:15px 16px;border:1px solid transparent;
+    background:var(--gold-gradient);color:var(--paper-ink);font-family:var(--font-ui);
+    font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+    display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;
+    border-radius:var(--radius-1);box-shadow:var(--shadow-gold);
+  }
+  .pay:hover:not(:disabled){filter:brightness(1.06)}
+  .pay:disabled{background:transparent;border:1px dashed var(--line-strong);color:var(--ink-dim);box-shadow:none;cursor:not-allowed}
+  .fine{margin:14px 0 0;font-size:10.5px;color:var(--ink-dim);line-height:1.6}
+  .fine a{color:var(--gold-300);text-decoration:underline;text-underline-offset:2px}
+  .seal{display:flex;gap:9px;align-items:flex-start;margin:14px 0 0;font-size:10px;color:var(--ink-dim);line-height:1.55}
+  .seal svg{flex:none;margin-top:2px;color:var(--gold-700)}
+
+  @media (max-width:940px){
+    .wrap{padding:26px 20px 48px}
+    .top-in{padding:12px 20px}
+    .cols{grid-template-columns:minmax(0,1fr);gap:28px}
+    .summary{position:static}
+    .steps{display:none}
+    .map{grid-template-columns:1fr 1fr 1fr}
+  }
+  @media (max-width:560px){
+    .sec .body{grid-template-columns:auto minmax(0,1fr);gap:5px 14px;padding:16px}
+    .sec .mark{grid-area:1/1}
+    .sec .name{grid-area:1/2}
+    .sec .note{grid-area:2/2}
+    .sec .stock{grid-area:3/2}
+    .sec .price{grid-area:4/2;text-align:left;margin-top:10px;font-size:17px}
+    .sec .price small{display:inline;margin-left:6px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="lockup" href="#" aria-label="MONACO Lounge, inicio">
+      <img class="brand-img" src="data:image/png;base64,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" alt="">
+      <span class="wm"><b>MÓNACO</b><i>Lounge</i></span>
+    </a>
+    <p class="steps"><b>1. Noche</b><span class="sep">/</span><b>2. Sección</b><span class="sep">/</span>3. Pago</p>
+    <a class="back" href="#">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      Cambiar noche
+    </a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="event">
+    <span class="cal" aria-hidden="true"><span class="d">11</span><span class="m">OCT</span></span>
+    <div>
+      <h1>Sábado 11 de octubre · <em>Kripta</em></h1>
+      <p>Techno en dos salas · <b>23:30 a 06:00</b> · Av. Córdoba 5432, Palermo</p>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <p class="h" id="mapa">Ubicación de las secciones</p>
+      <div class="map" aria-labelledby="mapa">
+        <div class="zone" data-zone="basica" data-active>Básica<small>Planta baja</small></div>
+        <div class="zone" data-zone="vip">VIP<small>Piso alto</small></div>
+        <div class="zone" data-zone="black">Black<small>Piso alto · barra</small></div>
+      </div>
+
+      <fieldset class="secs" id="secs">
+        <legend class="h">1 · Elegí tu sección</legend>
+
+        <label class="sec">
+          <input type="radio" name="seccion" value="12000" data-name="Básica" data-zone="basica" checked>
+          <span class="body">
+            <span class="mark" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span class="name">Básica</span>
+            <span class="note">Ingreso general, planta baja y barra común.</span>
+            <span class="price">$12.000<small>por persona</small></span>
+          </span>
+        </label>
+
+        <label class="sec">
+          <input type="radio" name="seccion" value="22000" data-name="VIP" data-zone="vip">
+          <span class="body">
+            <span class="mark" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span class="name">VIP</span>
+            <span class="note">Ingreso preferencial, piso alto y barra VIP.</span>
+            <span class="price">$22.000<small>por persona</small></span>
+            <span class="stock">Quedan 32</span>
+          </span>
+        </label>
+
+        <label class="sec">
+          <input type="radio" name="seccion" value="34000" data-name="Black" data-zone="black">
+          <span class="body">
+            <span class="mark" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span class="name">Black</span>
+            <span class="note">Piso alto, barra premium y 1 trago incluido.</span>
+            <span class="price">$34.000<small>por persona</small></span>
+            <span class="stock">Últimas 6</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="qty-block">
+        <p class="h" id="q-h">2 · Cantidad</p>
+        <div class="qty-row">
+          <p><b id="q-sec">Básica</b>Entradas para esta sección</p>
+          <div class="stepper" role="group" aria-labelledby="q-h">
+            <button type="button" id="minus" aria-label="Quitar una entrada" disabled>−</button>
+            <output id="qty" aria-live="polite">1</output>
+            <button type="button" id="plus" aria-label="Agregar una entrada">+</button>
+          </div>
+        </div>
+        <p class="qty-hint">Máximo 6 entradas por compra. Todas las entradas del mismo código entran juntas.</p>
+      </div>
+    </div>
+
+    <aside class="summary" aria-labelledby="res">
+      <h2 id="res">Resumen</h2>
+      <p class="when">Sáb 11 oct · 23:30 · Kripta</p>
+
+      <dl>
+        <div class="line"><span id="l-sec">Básica × 1</span><span id="l-sub">$12.000</span></div>
+        <div class="line"><span>Cargo por servicio (6%)</span><span id="l-fee">$720</span></div>
+        <div class="line total"><span>Total</span><span id="l-total">$12.720</span></div>
+      </dl>
+
+      <button class="pay" id="pay" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        Ir a pagar
+      </button>
+
+      <p class="fine">
+        Después del pago te damos el QR al instante. Reembolso hasta 72 h antes desde
+        <a href="#">Mis entradas</a>.
+      </p>
+      <p class="seal">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        Reserva guardada 15 minutos. El cobro lo procesa Mercado Pago.
+      </p>
+    </aside>
+  </div>
+</main>
+
+<script>
+  (function(){
+    const fmt = new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0});
+    const radios = [...document.querySelectorAll('input[name="seccion"]')];
+    const qtyEl = document.getElementById('qty');
+    const minus = document.getElementById('minus');
+    const plus = document.getElementById('plus');
+    const zones = [...document.querySelectorAll('.zone')];
+    const out = {
+      sec: document.getElementById('q-sec'),
+      lSec: document.getElementById('l-sec'),
+      sub: document.getElementById('l-sub'),
+      fee: document.getElementById('l-fee'),
+      total: document.getElementById('l-total')
+    };
+    let qty = 1;
+
+    function render(){
+      const r = radios.find(x => x.checked);
+      const unit = Number(r.value);
+      const name = r.dataset.name;
+      const sum = unit * qty;
+      const fee = Math.round(sum * 0.06);
+
+      out.sec.textContent = name;
+      out.lSec.textContent = name + ' × ' + qty;
+      out.sub.textContent = fmt.format(sum);
+      out.fee.textContent = fmt.format(fee);
+      out.total.textContent = fmt.format(sum + fee);
+      qtyEl.textContent = String(qty);
+      minus.disabled = qty <= 1;
+      plus.disabled = qty >= 6;
+
+      zones.forEach(z => {
+        if (z.dataset.zone === r.dataset.zone) z.setAttribute('data-active','');
+        else z.removeAttribute('data-active');
+      });
+    }
+
+    radios.forEach(r => r.addEventListener('change', render));
+    minus.addEventListener('click', () => { qty = Math.max(1, qty - 1); render(); });
+    plus.addEventListener('click', () => { qty = Math.min(6, qty + 1); render(); });
+    render();
+  })();
+</script>
+</body>
+</html>

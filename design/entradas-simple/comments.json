@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "4116q7wz",
+      "file": "01-landing.html",
+      "selector": "#noches",
+      "excerpt": "Elegí la noche SEMANA DEL 9 AL 12 DE OCTUBRE 09 JUE OCT APERTURA 23:00 Mala Junta Cumbia y reggaetón DESDE $8.000 10 VIE OCT APERTURA 23:00 Perreo Total Reggaetón viejo y nuevo ÚLTIMAS 20 DESDE $10.000 11 SÁB OCT APERTURA 23:30 Kripta Techno · dos salas DESDE $12.000 12 DOM OCT APERTURA 00:00 Doming",
+      "comment": "aqui envez de tener nombres la noche, coloca un placeholder como que envez de que diga perreo total o kripta, dia \"Nombre del evento\" o algo asi",
+      "createdAt": "2026-11-27T17:08:21.271Z",
+      "status": "resolved",
+      "sentAt": "2026-11-27T17:08:21.305Z",
+      "resolvedAt": "2026-11-27T17:08:37.769Z",
+      "resolution": "Las cuatro noches ahora dicen \"Nombre del evento\" en cursiva con un hairline punteado debajo, para que se lea como dato pendiente y no como error."
+    }
+  ]
+}

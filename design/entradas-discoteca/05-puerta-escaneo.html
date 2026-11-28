@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONACO — Puerta · Escaneo</title>
+<style>
+  :root{
+    --bg:#08070B;
+    --surface:#14121A;
+    --surface-2:#1C1924;
+    --ink:#F6F3F0;
+    --muted:#A5A0AF;
+    --line:rgba(255,255,255,.13);
+    --accent:#FF6B4A;
+    --ok:#48D98A;
+    --ok-bg:#0D2C1D;
+    --ok-ink:#E9FBF1;
+    --warn:#F5B942;
+    --warn-bg:#33260A;
+    --warn-ink:#FFF5E1;
+    --bad:#FF6B6B;
+    --bad-bg:#331112;
+    --bad-ink:#FFECEC;
+    --font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.45;
+    -webkit-font-smoothing:antialiased;padding-bottom:20px;
+  }
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+  /* ---------- operator bar ---------- */
+  .bar{
+    display:flex;align-items:center;gap:12px;padding:12px 16px;
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6;
+    background:rgba(8,7,11,.92);backdrop-filter:blur(12px);
+  }
+  .who{display:flex;align-items:center;gap:9px;min-width:0}
+  .avatar{
+    width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+    background:var(--surface-2);border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--muted);
+  }
+  .who p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.25;min-width:0}
+  .who p b{display:block;color:var(--ink);font-size:13px;font-weight:700}
+  .counter{
+    margin-left:auto;text-align:right;font-size:11px;color:var(--muted);line-height:1.25;
+  }
+  .counter b{display:block;font-size:15px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+
+  .offline{
+    display:flex;align-items:center;gap:9px;padding:9px 16px;
+    background:var(--warn-bg);color:var(--warn-ink);border-bottom:1px solid rgba(245,185,66,.3);
+    font-size:12px;font-weight:600;
+  }
+  .offline[hidden]{display:none}
+  .offline svg{flex:none;color:var(--warn)}
+
+  main{padding:14px 16px 0}
+
+  /* ---------- viewfinder ---------- */
+  .scan{
+    position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1/1;
+    background:
+      radial-gradient(120% 100% at 50% 0%, #221E2C 0%, #14121A 55%, #0D0C12 100%);
+    border:1px solid var(--line);
+  }
+  .corners::before,.corners::after,
+  .corners span::before,.corners span::after{
+    content:"";position:absolute;width:34px;height:34px;border:3px solid var(--accent);border-radius:6px;
+  }
+  .corners::before{top:18px;left:18px;border-right:0;border-bottom:0}
+  .corners::after{top:18px;right:18px;border-left:0;border-bottom:0}
+  .corners span::before{bottom:18px;left:18px;border-right:0;border-top:0}
+  .corners span::after{bottom:18px;right:18px;border-left:0;border-top:0}
+  .beam{
+    position:absolute;left:24px;right:24px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,var(--accent),transparent);
+    box-shadow:0 0 18px 3px rgba(255,107,74,.35);
+    animation:beam 2.4s ease-in-out infinite;
+  }
+  @keyframes beam{0%,100%{top:24%}50%{top:76%}}
+  .scan p{
+    position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;
+    font-size:12px;color:var(--muted);
+  }
+
+  /* ---------- result ---------- */
+  .result{margin:14px 0 0;border-radius:16px;padding:16px;border:1px solid var(--line);background:var(--surface)}
+  .result[data-state="ok"]{background:var(--ok-bg);border-color:rgba(72,217,138,.42);color:var(--ok-ink)}
+  .result[data-state="used"]{background:var(--warn-bg);border-color:rgba(245,185,66,.42);color:var(--warn-ink)}
+  .result[data-state="bad"]{background:var(--bad-bg);border-color:rgba(255,107,107,.42);color:var(--bad-ink)}
+
+  .head{display:flex;align-items:center;gap:11px}
+  .mark{
+    width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;
+    background:rgba(255,255,255,.08);
+  }
+  .result[data-state="ok"] .mark{background:rgba(72,217,138,.18);color:var(--ok)}
+  .result[data-state="used"] .mark{background:rgba(245,185,66,.18);color:var(--warn)}
+  .result[data-state="bad"] .mark{background:rgba(255,107,107,.18);color:var(--bad)}
+  .head h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+  .head p{margin:2px 0 0;font-size:12px;opacity:.82}
+  .result dl{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0 0;
+    padding:12px 0 0;border-top:1px solid rgba(255,255,255,.14);
+  }
+  .result dt{font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;opacity:.62;font-weight:800}
+  .result dd{margin:1px 0 0;font-size:13px;font-weight:700}
+  .result .full{grid-column:1 / -1}
+
+  .notice{
+    display:flex;gap:9px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:10px;
+    background:rgba(0,0,0,.24);font-size:12px;line-height:1.45;opacity:.95;
+  }
+  .notice svg{flex:none;margin-top:1px}
+
+  .actions{display:grid;grid-template-columns:1fr;gap:9px;margin:14px 0 0}
+  .actions.two{grid-template-columns:1fr 1fr}
+  .btn{
+    min-height:50px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);
+    background:transparent;color:var(--ink);font-family:inherit;font-size:14.5px;font-weight:800;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn:hover{background:rgba(255,255,255,.06)}
+  .btn.primary{background:var(--ok);border-color:var(--ok);color:#04160C}
+  .btn.primary:hover{filter:brightness(1.07);background:var(--ok)}
+  .btn.retry{background:var(--surface-2);border-color:var(--line)}
+  .btn.ghost-danger{color:#FFB4B4;border-color:rgba(255,107,107,.4);font-weight:700;font-size:13.5px}
+  .btn[hidden]{display:none}
+
+  /* ---------- demo states ---------- */
+  .demo{margin:20px 0 0;padding:14px 0 0;border-top:1px dashed var(--line)}
+  .demo h2{margin:0 0 9px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+  .segments{display:flex;gap:6px;padding:3px;border-radius:11px;background:var(--surface);border:1px solid var(--line)}
+  .segments button{
+    flex:1;min-height:40px;padding:8px 6px;border:0;border-radius:8px;background:transparent;
+    color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+  }
+  .segments button[aria-pressed="true"]{background:var(--surface-2);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+  .segments button:hover{color:var(--ink)}
+  .toggle-offline{
+    display:flex;align-items:center;gap:9px;margin:10px 0 0;min-height:44px;
+    background:transparent;border:0;color:var(--muted);font-family:inherit;font-size:12px;cursor:pointer;
+    padding:6px 2px;text-align:left;
+  }
+  .toggle-offline .track{
+    width:34px;height:20px;border-radius:99px;background:#2A2634;flex:none;position:relative;transition:background .15s;
+  }
+  .toggle-offline .track::after{
+    content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;
+    background:var(--muted);transition:transform .15s;
+  }
+  .toggle-offline[aria-pressed="true"]{color:var(--ink)}
+  .toggle-offline[aria-pressed="true"] .track{background:var(--warn)}
+  .toggle-offline[aria-pressed="true"] .track::after{transform:translateX(14px);background:#1A1204}
+
+  @media (prefers-reduced-motion:reduce){
+    .beam{animation:none;top:50%}
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="who">
+    <span class="avatar" aria-hidden="true">SF</span>
+    <p><b>Puerta 1 · Sofía</b>Kripta · Sáb 13 sep</p>
+  </div>
+  <p class="counter"><b>247 / 500</b>ingresos</p>
+</header>
+
+<p class="offline" id="offline" hidden>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M1 1l22 22"/><path d="M16.7 16.7a6 6 0 0 1-8.4 0"/><path d="M5 12.5a10 10 0 0 1 3-2.1"/><path d="M19 12.5a10 10 0 0 0-6.4-2.4"/></svg>
+  Sin conexión: validando en modo local. Los ingresos se sincronizan solos al volver la señal.
+</p>
+
+<main>
+  <section class="scan" aria-labelledby="scan-h">
+    <div class="corners" aria-hidden="true"><span></span></div>
+    <div class="beam" aria-hidden="true"></div>
+    <p id="scan-h">Apuntá al QR de la entrada</p>
+  </section>
+
+  <section class="result" id="result" data-state="ok" aria-labelledby="r-title" aria-describedby="r-sub">
+    <div class="head">
+      <span class="mark" aria-hidden="true" id="r-mark"></span>
+      <div>
+        <h1 id="r-title">Entrada válida</h1>
+        <p id="r-sub">General · 1 de 1 disponible</p>
+      </div>
+    </div>
+    <dl>
+      <div><dt>Código</dt><dd id="r-code">SUB-4F2A-9C71</dd></div>
+      <div><dt>A nombre de</dt><dd id="r-who">Lucía Ferreyra</dd></div>
+      <div class="full"><dt>Entradas del código</dt><dd id="r-qty">1 de 1 · no compartida</dd></div>
+    </dl>
+    <p class="notice" id="r-notice">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+      <span id="r-notice-text">Revisá el DNI antes de habilitar. Una vez registrado, el código no vuelve a servir.</span>
+    </p>
+    <div class="actions" id="r-actions">
+      <button class="btn primary" type="button" id="btn-main">Registrar ingreso</button>
+      <button class="btn ghost-danger" type="button" id="btn-exception" hidden>Registrar excepción (supervisor)</button>
+    </div>
+  </section>
+
+  <p hidden aria-live="polite" id="live"></p>
+
+  <section class="demo" aria-labelledby="demo-h">
+    <h2 id="demo-h">Estados de escaneo · demo</h2>
+    <div class="segments" role="group" aria-labelledby="demo-h">
+      <button type="button" data-goto="ok" aria-pressed="true">Válida</button>
+      <button type="button" data-goto="used" aria-pressed="false">Ya usada</button>
+      <button type="button" data-goto="bad" aria-pressed="false">Inválida</button>
+    </div>
+    <button class="toggle-offline" type="button" id="toggle-off" aria-pressed="false">
+      <span class="track" aria-hidden="true"></span>
+      Simular pérdida de señal en la puerta
+    </button>
+  </section>
+</main>
+
+<script>
+  (function(){
+    const ICONS = {
+      ok:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M20 6L9 17l-5-5"/></svg>',
+      used:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      bad: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6L6 18M6 6l12 12"/></svg>'
+    };
+
+    const DATA = {
+      ok: {
+        title: 'Entrada válida',
+        sub: 'General · 1 de 1 disponible',
+        code: 'SUB-4F2A-9C71',
+        who: 'Lucía Ferreyra',
+        qty: '1 de 1 · no compartida',
+        notice: 'Revisá el DNI antes de habilitar. Una vez registrado, el código no vuelve a servir.',
+        main: 'Registrar ingreso',
+        exception: false,
+        announce: 'Entrada válida para Lucía Ferreyra'
+      },
+      used: {
+        title: 'Ya ingresó',
+        sub: '01:14 hs · hace 42 minutos',
+        code: 'SUB-4F2A-9C71',
+        who: 'Lucía Ferreyra',
+        qty: '1 de 1 · usada en Puerta 1',
+        notice: 'Ya se registró un ingreso con este código. No habilites el paso: si insiste, llamá al supervisor.',
+        main: 'Escanear de nuevo',
+        exception: true,
+        announce: 'Atención: entrada ya usada a la 01:14'
+      },
+      bad: {
+        title: 'QR no reconocido',
+        sub: 'No pertenece a este evento',
+        code: '—',
+        who: '—',
+        qty: '—',
+        notice: 'Puede ser una entrada de otra fecha, un código de lista de invitados o una captura alterada. Pedí el DNI y buscá a la persona por nombre.',
+        main: 'Escanear de nuevo',
+        exception: false,
+        announce: 'QR no reconocido'
+      }
+    };
+
+    const result = document.getElementById('result');
+    const els = {
+      mark: document.getElementById('r-mark'),
+      title: document.getElementById('r-title'),
+      sub: document.getElementById('r-sub'),
+      code: document.getElementById('r-code'),
+      who: document.getElementById('r-who'),
+      qty: document.getElementById('r-qty'),
+      notice: document.getElementById('r-notice-text'),
+      main: document.getElementById('btn-main'),
+      exception: document.getElementById('btn-exception'),
+      live: document.getElementById('live')
+    };
+
+    function show(state){
+      const d = DATA[state];
+      result.dataset.state = state;
+      els.mark.innerHTML = ICONS[state];
+      els.title.textContent = d.title;
+      els.sub.textContent = d.sub;
+      els.code.textContent = d.code;
+      els.who.textContent = d.who;
+      els.qty.textContent = d.qty;
+      els.notice.textContent = d.notice;
+      els.main.textContent = d.main;
+      els.main.className = 'btn ' + (state === 'ok' ? 'primary' : 'retry');
+      els.exception.hidden = !d.exception;
+      els.live.textContent = d.announce;
+      document.querySelectorAll('[data-goto]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.goto === state)));
+    }
+
+    document.querySelectorAll('[data-goto]').forEach(b =>
+      b.addEventListener('click', () => show(b.dataset.goto)));
+
+    els.main.addEventListener('click', () => show('ok'));
+    els.exception.addEventListener('click', () => show('used'));
+
+    const toggle = document.getElementById('toggle-off');
+    const offline = document.getElementById('offline');
+    toggle.addEventListener('click', () => {
+      const on = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(on));
+      offline.hidden = !on;
+    });
+
+    show('ok');
+  })();
+</script>
+</body>
+</html>

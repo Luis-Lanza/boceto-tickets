@@ -1,0 +1,27 @@
+{
+  "title": "Panel de administración · MONACO",
+  "brief": "Back-office de MONACO para el sistema de entradas: tablero operativo de la noche, gestión de noches con precio, cupo y estado de venta por sección, y ventas del día con conciliación de Mercado Pago y venta en puerta. Usa el modelo vigente del boceto simple: la unidad es la noche (jueves a domingo) y cada noche se parte en tres secciones (Básica, VIP, Black). Sin panel de usuarios ni de personal todavía.",
+  "artboards": [
+    {
+      "file": "01-tablero.html",
+      "title": "Tablero operativo",
+      "tradeoff": "Una sola pantalla con la noche de hoy en vivo y la semana entera, así el encargado decide sin cambiar de vista; la tabla de la semana comprime tres secciones por noche y no entra el detalle por sección de cada día pasado.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-noches-precios.html",
+      "title": "Noches y precios",
+      "tradeoff": "Lista de noches a la izquierda y editor de la noche elegida a la derecha, con guardado explícito y estado sucio: es seguro para tocar precios en plena noche, pero exige un guardado manual y no permite editar dos noches a la vez.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-ventas.html",
+      "title": "Ventas y conciliación",
+      "tradeoff": "Tabla de órdenes con filtro por estado de pago y búsqueda por nombre u orden, más conciliación de Mercado Pago y venta en puerta en la misma pantalla; muestra sólo las últimas órdenes de la noche y manda al listado completo para el histórico.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Venta de entradas · versión simple",
+  "brief": "Versión simplificada del sistema de entradas de MONACO: un solo boliche, cuatro noches fijas (jueves a domingo) y tres secciones por noche (Básica, VIP, Black). Camino lineal: landing grande con el botón Comprar entradas y la elección de la noche, después las secciones y la cantidad, después el pago con Mercado Pago y el QR. Backend en Go, integración de pago todavía no.",
+  "artboards": [
+    {
+      "file": "01-landing.html",
+      "title": "Landing y elección de noche",
+      "tradeoff": "Una sola página que explica el lugar y deja elegir la noche sin paso intermedio; las cuatro noches comparten formato, así que una noche con identidad muy distinta a otra no se puede expresar.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-secciones.html",
+      "title": "Secciones y cantidad",
+      "tradeoff": "Tres secciones comparables de un vistazo, con mapa de ubicación y un solo campo de cantidad; no permite combinar secciones distintas en la misma compra (hay que hacer dos compras).",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-entrada-qr.html",
+      "title": "Entrada con QR (mobile)",
+      "tradeoff": "La entrada muestra la sección comprada, que es lo que la puerta necesita para derivar a la persona; el QR es de demostración, no un código real.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "04-puerta-escaneo.html",
+      "title": "Puerta · escaneo (mobile)",
+      "tradeoff": "Tres estados de puerta con etiqueta, ícono y texto —no sólo color— más la sección a la que mandar a la persona; incluye modo sin señal y excepción con supervisor.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

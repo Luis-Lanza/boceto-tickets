@@ -1,0 +1,41 @@
+{
+  "title": "Venta de entradas · MONACO",
+  "brief": "Sistema de venta de entradas para una discoteca multiplataforma: grilla de fechas, compra online con Mercado Pago, entrega de QR firmado y validación de un solo uso en puerta. Backend en Go. Este boceto fija primero la pantalla que decide el negocio (elegir entradas y pagar) en tres direcciones, y después las dos pantallas del MVP operativo (entrada y puerta).",
+  "artboards": [
+    {
+      "file": "01-cartelera-poster.html",
+      "title": "Cartelera poster",
+      "tradeoff": "Máxima atracción de marca y atmósfera nocturna; la comparación de tipos de entrada queda subordinada al panel lateral y la carga pesa más en scroll.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-mesa-de-compra.html",
+      "title": "Mesa de compra",
+      "tradeoff": "Máxima claridad y conversión: precios alineados en tabla, resumen con desglose y señales de confianza; pierde atmósfera y se parece a una ticketera genérica.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-ticket-primero.html",
+      "title": "Ticket primero (mobile)",
+      "tradeoff": "Diseñada para el contexto real —celular, una mano, de noche— y muestra la entrada antes de pagar; menos información simultánea y necesita una adaptación de escritorio propia.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "04-entrada-qr.html",
+      "title": "Entrada con QR (mobile)",
+      "tradeoff": "Propuesta, no alternativa: la entrada como objeto físico canjeable, con el límite de ingreso explicado sin ambigüedad; el QR es de demostración, no un código real.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "05-puerta-escaneo.html",
+      "title": "Puerta · escaneo (mobile)",
+      "tradeoff": "Propuesta, no alternativa: resuelve los tres estados de puerta con etiqueta, ícono y texto, no sólo color; incluye modo sin conexión y excepción con supervisor.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

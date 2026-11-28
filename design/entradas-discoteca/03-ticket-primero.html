@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONACO — Kripta · Una columna, ticket primero</title>
+<style>
+  :root{
+    --bg:#0C0A0E;
+    --surface:#161320;
+    --surface-2:#1E1A29;
+    --ink:#F7F3EE;
+    --muted:#A9A2B4;
+    --line:rgba(255,255,255,.12);
+    --accent:#FF6B4A;
+    --accent-ink:#160A06;
+    --paper:#F4EFE6;
+    --paper-ink:#1A1712;
+    --paper-muted:#6B6459;
+    --ok:#7BE3A6;
+    --radius:16px;
+    --font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(420px 320px at 78% -6%, rgba(255,107,74,.16), transparent 64%), var(--bg);
+    color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased;
+    padding-bottom:112px;
+  }
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+  a{color:inherit}
+
+  .bar{
+    display:flex;align-items:center;gap:12px;padding:14px 18px;
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6;
+    background:rgba(12,10,14,.86);backdrop-filter:blur(14px);
+  }
+  .icon-btn{
+    width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;
+    border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.06)}
+  .bar-title{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+  .bar-title b{color:var(--ink)}
+
+  main{padding:22px 18px 0}
+
+  .when{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+  .date-chip{
+    border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:6px 10px;
+    text-align:center;line-height:1;font-weight:800;
+  }
+  .date-chip .d{font-size:20px;letter-spacing:-.03em;display:block}
+  .date-chip .m{font-size:9.5px;letter-spacing:.16em;display:block;margin-top:3px}
+  .when p{margin:0;font-size:12.5px;color:var(--muted)}
+  .when p b{color:var(--ink);display:block;font-size:13px;margin-bottom:2px}
+
+  h1{
+    font-size:clamp(38px,11vw,46px);line-height:.92;margin:0;font-weight:900;
+    letter-spacing:-.045em;text-transform:uppercase;
+  }
+  .tagline{margin:10px 0 0;font-size:14px;color:var(--muted)}
+  .tagline b{color:var(--ink);font-weight:600}
+
+  .stock{
+    display:inline-flex;align-items:center;gap:8px;margin:16px 0 0;padding:7px 11px;border-radius:999px;
+    background:rgba(255,107,74,.14);border:1px solid rgba(255,107,74,.34);color:#FFC7B6;
+    font-size:12px;font-weight:700;
+  }
+  .stock i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block}
+
+  .sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 10px}
+  .sec h2{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .sec span{font-size:11.5px;color:var(--muted)}
+
+  /* horizontal ticket-type cards */
+  .rail{
+    display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;
+    margin:0 -18px;padding:2px 18px 6px;list-style:none;
+    scrollbar-width:none;
+  }
+  .rail::-webkit-scrollbar{display:none}
+  .rail li{scroll-snap-align:start;flex:none;width:236px}
+  .tier{
+    display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;cursor:pointer;
+    border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);
+    color:var(--ink);font-family:inherit;min-height:132px;
+  }
+  .tier:hover{border-color:rgba(255,255,255,.28)}
+  .tier[aria-pressed="true"]{
+    border-color:var(--accent);background:linear-gradient(180deg,rgba(255,107,74,.16),var(--surface));
+    box-shadow:inset 0 0 0 1px var(--accent);
+  }
+  .tier[aria-pressed="true"] .check{opacity:1;transform:none}
+  .tier .t-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .tier .t-name{font-size:14.5px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+  .tier .check{
+    width:18px;height:18px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;opacity:0;transform:scale(.7);
+  }
+  .tier .t-note{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:1px}
+  .tier .t-price{margin-top:auto;font-size:19px;font-weight:900;letter-spacing:-.03em;padding-top:10px}
+  .tier .t-price small{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .tier[data-soldout]{opacity:.55;cursor:not-allowed}
+  .tier[data-soldout] .t-price{font-size:14px;font-weight:700;color:var(--muted)}
+
+  .qtyrow{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin:16px 0 0;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);
+  }
+  .qtyrow p{margin:0;font-size:12.5px;color:var(--muted)}
+  .qtyrow p b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:1px}
+  .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.3)}
+  .stepper button{
+    width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:19px;line-height:1;
+    cursor:pointer;border-radius:10px;
+  }
+  .stepper button:hover:not(:disabled){background:rgba(255,107,74,.16)}
+  .stepper button:disabled{color:#5D5668;cursor:not-allowed}
+  .stepper output{min-width:30px;text-align:center;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+
+  /* ticket stub preview */
+  .stub-wrap{margin:26px 0 0;position:relative}
+  .stub{
+    position:relative;background:var(--paper);color:var(--paper-ink);
+    border-radius:12px;display:grid;grid-template-columns:1fr 96px;
+    box-shadow:0 18px 40px -24px rgba(0,0,0,.9);
+  }
+  .stub::before,.stub::after{
+    content:"";position:absolute;width:20px;height:20px;background:var(--bg);border-radius:50%;
+    left:calc(100% - 96px - 10px);
+  }
+  .stub::before{top:-10px}
+  .stub::after{bottom:-10px}
+  .stub-main{padding:16px 18px}
+  .stub-main .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--paper-muted);font-weight:700}
+  .stub-main .v{font-size:21px;font-weight:900;letter-spacing:-.03em;text-transform:uppercase;line-height:1.05;margin-top:3px}
+  .stub-main dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
+  .stub-main dt{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-muted);font-weight:700}
+  .stub-main dd{margin:2px 0 0;font-size:12.5px;font-weight:700}
+  .stub-side{
+    border-left:2px dashed #CDC5B6;padding:16px 10px;display:grid;place-content:center;gap:6px;text-align:center;
+  }
+  .stub-side .rot{transform:rotate(90deg);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--paper-muted);font-weight:700;white-space:nowrap}
+  .stub-side .num{font-size:13px;font-weight:900;letter-spacing:-.02em}
+  .stub-note{margin:10px 2px 0;font-size:11.5px;color:var(--muted)}
+
+  .facts{margin:26px 0 0;padding:0;list-style:none;display:grid;gap:1px;border-radius:12px;overflow:hidden;background:var(--line)}
+  .facts li{display:flex;justify-content:space-between;gap:14px;background:var(--bg);padding:11px 0;font-size:13px}
+  .facts .k{color:var(--muted)}
+  .facts .v{font-weight:600;text-align:right}
+
+  .signin{margin:24px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+
+  /* sticky checkout */
+  .checkout{
+    position:fixed;left:0;right:0;bottom:0;z-index:8;
+    padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(12,10,14,.35),rgba(12,10,14,.96) 34%);
+    border-top:1px solid var(--line);
+  }
+  .co-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:9px}
+  .co-row .lbl{font-size:11.5px;color:var(--muted)}
+  .co-row .tot{font-size:22px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .co-row .fee-note{font-size:11px;color:var(--muted);text-align:right}
+  .pay{
+    width:100%;min-height:52px;border:0;border-radius:13px;background:var(--accent);color:var(--accent-ink);
+    font-family:inherit;font-size:15.5px;font-weight:900;letter-spacing:-.01em;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+  }
+  .pay:hover:not(:disabled){filter:brightness(1.06)}
+  .pay:disabled{background:var(--surface-2);color:var(--muted);cursor:not-allowed;font-weight:700}
+  .co-fine{margin:8px 0 0;font-size:10.5px;color:var(--muted);text-align:center}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="icon-btn" href="#" aria-label="Volver a la cartelera">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+  </a>
+  <span class="bar-title"><b>Kripta</b> · Sáb 13 sep</span>
+  <a class="icon-btn" href="#" aria-label="Mis entradas" style="margin-left:auto">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/></svg>
+  </a>
+</header>
+
+<main>
+  <div class="when">
+    <span class="date-chip" aria-hidden="true"><span class="d">13</span><span class="m">SEP</span></span>
+    <p><b>Sábado 13 de septiembre · 23:00</b>MONACO · Av. Córdoba 5432, Palermo</p>
+  </div>
+
+  <h1>Kripta</h1>
+  <p class="tagline"><b>Maru Peralta · Tokio b2b NDA</b> — techno en dos salas hasta las 7.</p>
+
+  <p class="stock"><i aria-hidden="true"></i>Quilombo de gente: quedan 148 entradas</p>
+
+  <div class="sec">
+    <h2 id="tipo">1 · Tu entrada</h2>
+    <span>Deslizá</span>
+  </div>
+
+  <ul class="rail" role="group" aria-labelledby="tipo">
+    <li>
+      <button class="tier" type="button" aria-pressed="true" data-price="14500" data-name="General">
+        <span class="t-top">
+          <span class="t-name">General</span>
+          <span class="check" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+        </span>
+        <span class="t-note">Las dos salas, toda la noche</span>
+        <span class="t-price">$14.500 <small>c/u</small></span>
+      </button>
+    </li>
+    <li>
+      <button class="tier" type="button" aria-pressed="false" data-price="24000" data-name="VIP con consumición">
+        <span class="t-top">
+          <span class="t-name">VIP con consumición</span>
+          <span class="check" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+        </span>
+        <span class="t-note">Fila prioritaria + 1 trago</span>
+        <span class="t-price">$24.000 <small>c/u</small></span>
+      </button>
+    </li>
+    <li>
+      <button class="tier" type="button" aria-pressed="false" data-price="18000" data-name="Anticipada 2×1">
+        <span class="t-top">
+          <span class="t-name">Anticipada 2×1</span>
+          <span class="check" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+        </span>
+        <span class="t-note">Dos entradas · quedan 8 packs</span>
+        <span class="t-price">$18.000 <small>el pack</small></span>
+      </button>
+    </li>
+    <li>
+      <button class="tier" type="button" data-soldout disabled aria-describedby="soldout-note">
+        <span class="t-top"><span class="t-name">Anticipada lote 1</span></span>
+        <span class="t-note" id="soldout-note">Se agotó el 28 de agosto</span>
+        <span class="t-price">Agotada</span>
+      </button>
+    </li>
+  </ul>
+
+  <div class="qtyrow">
+    <p><b id="qty-label">General</b>Cantidad de entradas</p>
+    <div class="stepper">
+      <button type="button" id="minus" aria-label="Quitar una entrada" disabled>−</button>
+      <output id="qty" aria-live="polite">1</output>
+      <button type="button" id="plus" aria-label="Agregar una entrada">+</button>
+    </div>
+  </div>
+
+  <section class="stub-wrap" aria-labelledby="preview">
+    <h2 id="preview" class="sec" style="margin:0 0 12px"><span style="font-size:12px;letter-spacing:.12em;text-transform:uppercase">2 · Así te queda la entrada</span></h2>
+    <div class="stub">
+      <div class="stub-main">
+        <p class="k" style="margin:0">MONACO presenta</p>
+        <p class="v" style="margin:0">Kripta</p>
+        <dl>
+          <div><dt>Fecha</dt><dd>Sáb 13 sep · 23:00</dd></div>
+          <div><dt>Tipo</dt><dd id="stub-type">General ×1</dd></div>
+          <div><dt>Lugar</dt><dd>Av. Córdoba 5432</dd></div>
+          <div><dt>Ingreso</dt><dd>+18 · con DNI</dd></div>
+        </dl>
+      </div>
+      <div class="stub-side" aria-hidden="true">
+        <span class="rot">Kripta · 13.09</span>
+        <span class="num">#4F2A</span>
+      </div>
+    </div>
+    <p class="stub-note">El QR definitivo se genera cuando el pago se acredita. Se escanea una sola vez.</p>
+  </section>
+
+  <ul class="facts">
+    <li><span class="k">Cargo por servicio</span><span class="v" id="f-fee">$870</span></li>
+    <li><span class="k">Medio de pago</span><span class="v">Mercado Pago</span></li>
+    <li><span class="k">Reembolso</span><span class="v">Hasta 72 h antes</span></li>
+    <li><span class="k">Transferencia</span><span class="v">Sí, hasta 2 h antes</span></li>
+  </ul>
+
+  <p class="signin">Después del pago vas a poder ver y compartir tu entrada desde <b>Mis entradas</b>, entrando con tu mail. No necesitás crear usuario ni contraseña.</p>
+</main>
+
+<div class="checkout">
+  <div class="co-row">
+    <div>
+      <span class="lbl" id="co-lbl">1 × General</span>
+      <div class="tot" id="co-total">$15.370</div>
+    </div>
+    <span class="fee-note">Incluye<br>$870 de servicio</span>
+  </div>
+  <button class="pay" id="pay" type="button">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    Pagar con Mercado Pago
+  </button>
+  <p class="co-fine">Reserva válida 15 minutos · pago protegido</p>
+</div>
+
+<script>
+  (function(){
+    const fmt = new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0});
+    const tiers = [...document.querySelectorAll('.tier[data-price]')];
+    const qtyEl = document.getElementById('qty');
+    const minus = document.getElementById('minus');
+    const plus = document.getElementById('plus');
+    const lbl = document.getElementById('qty-label');
+    const coLbl = document.getElementById('co-lbl');
+    const coTotal = document.getElementById('co-total');
+    const feeEl = document.getElementById('f-fee');
+    const stubType = document.getElementById('stub-type');
+    let selected = tiers[0];
+    let qty = 1;
+
+    function render(){
+      const unit = Number(selected.dataset.price);
+      const sum = unit * qty;
+      const fee = Math.round(sum * 0.06);
+      const name = selected.dataset.name;
+      lbl.textContent = name;
+      coLbl.textContent = qty + ' × ' + name;
+      coTotal.textContent = fmt.format(sum + fee);
+      feeEl.textContent = fmt.format(fee);
+      stubType.textContent = name + ' ×' + qty;
+      qtyEl.textContent = String(qty);
+      minus.disabled = qty <= 1;
+      plus.disabled = qty >= 6;
+    }
+
+    tiers.forEach(t => t.addEventListener('click', () => {
+      selected = t;
+      tiers.forEach(o => o.setAttribute('aria-pressed', String(o === t)));
+      render();
+    }));
+
+    minus.addEventListener('click', () => { qty = Math.max(1, qty - 1); render(); });
+    plus.addEventListener('click', () => { qty = Math.min(6, qty + 1); render(); });
+    render();
+  })();
+</script>
+</body>
+</html>
