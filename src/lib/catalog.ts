@@ -45,10 +45,10 @@ export function isoOf(date: Date): string {
   return todayISO(date);
 }
 
+/** Las órdenes del tablero viven en la noche en curso, no en un día fijo del calendario. */
 function seededOrders(nights: Night[]): Order[] {
-  const friday = nights.find((n) => n.id === 'vie');
-  if (!friday) return [];
-  const day = new Date(`${friday.dateISO}T00:00:00`);
+  const night = activeNight(nights);
+  const day = new Date(`${night.dateISO}T00:00:00`);
 
   type Row = [
     number,
@@ -79,7 +79,7 @@ function seededOrders(nights: Night[]): Order[] {
     const [hours, minutes] = time.split(':').map(Number);
     const createdAt = new Date(day);
     createdAt.setHours(hours, minutes, 0, 0);
-    const unitPrice = friday.sections.find((s) => s.id === sectionId)!.price;
+    const unitPrice = night.sections.find((s) => s.id === sectionId)!.price;
     const priced = quote(unitPrice, qty);
     let checkInAt: string | null = null;
     if (entry) {
@@ -91,7 +91,7 @@ function seededOrders(nights: Night[]): Order[] {
     return {
       code: `MP ${code}`,
       token: tokenFor(code),
-      nightId: 'vie',
+      nightId: night.id,
       sectionId,
       qty,
       unitPrice,

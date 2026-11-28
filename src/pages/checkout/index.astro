@@ -1,0 +1,692 @@
+---
+import Base from '../../layouts/Base.astro';
+import PublicTopBar from '../../components/public/PublicTopBar.astro';
+import SiteFooter from '../../components/public/SiteFooter.astro';
+---
+
+<Base
+  title="MONACO — Pago de entradas"
+  description="Completá tus datos y pagá con Mercado Pago o tarjeta. La entrada con QR se genera al instante."
+>
+  <PublicTopBar step={3} backHref="/compra/" backLabel="Cambiar sección" />
+
+  <main id="contenido" class="shell">
+    <noscript>
+      <p class="nojs">Necesitás JavaScript para ver esta pantalla: el estado de la venta vive en este navegador.</p>
+    </noscript>
+
+    <section class="missing" id="missing" aria-labelledby="missing-h" hidden>
+      <h1 id="missing-h">No pudimos recuperar tu selección</h1>
+      <p id="missing-text">El enlace no trae una noche, una sección y una cantidad válidas. Empezá de nuevo desde la cartelera.</p>
+      <a class="btn btn-primary" href="/">Ver las noches</a>
+    </section>
+
+    <div id="checkout" hidden>
+      <div class="event">
+        <span class="cal" aria-hidden="true">
+          <span class="d" data-cal-day>—</span>
+          <span class="m" data-cal-month>—</span>
+        </span>
+        <div>
+          <h1 data-title>—</h1>
+          <p data-sub>—</p>
+        </div>
+      </div>
+
+      <form class="cols" id="pay-form" novalidate>
+        <div class="form-col">
+          <fieldset class="block">
+            <legend class="h">1 · A nombre de quién</legend>
+
+            <div class="field">
+              <label for="f-nombre">Nombre y apellido</label>
+              <input id="f-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="e-nombre" />
+              <span class="err" id="e-nombre" hidden></span>
+            </div>
+
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="e-email" />
+              <span class="err" id="e-email" hidden></span>
+            </div>
+
+            <div class="field">
+              <label for="f-doc">DNI (opcional)</label>
+              <input id="f-doc" name="documento" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-doc" />
+              <span class="err" id="e-doc" hidden></span>
+            </div>
+
+            <p class="field-note">La entrada queda a nombre de esta persona. En la puerta se pide el DNI.</p>
+          </fieldset>
+
+          <fieldset class="block">
+            <legend class="h">2 · Cómo pagás</legend>
+            <div class="methods">
+              <label class="method">
+                <input type="radio" name="metodo" value="mercadopago" checked />
+                <span class="method-body">
+                  <span class="method-name">Mercado Pago</span>
+                  <span class="method-note">Dinero en cuenta, tarjeta o Rapipago.</span>
+                </span>
+              </label>
+              <label class="method">
+                <input type="radio" name="metodo" value="card" />
+                <span class="method-body">
+                  <span class="method-name">Tarjeta de crédito o débito</span>
+                  <span class="method-note">Hasta 3 cuotas sin interés. El cobro lo procesa Mercado Pago.</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <aside class="summary" aria-labelledby="res">
+          <h2 id="res">Resumen</h2>
+          <p class="when" data-when>—</p>
+
+          <dl>
+            <div class="line"><span data-l-sec>—</span><span data-l-sub>—</span></div>
+            <div class="line"><span data-l-fee-label>Cargo por servicio (6%)</span><span data-l-fee>—</span></div>
+            <div class="line total"><span>Total</span><span data-l-total>—</span></div>
+          </dl>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+
+          <button class="btn btn-primary btn-lg btn-block pay" id="pay-btn" type="submit">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            </svg>
+            <span id="pay-label">Pagar</span>
+          </button>
+
+          <p class="fine">Al confirmar el pago generamos tu entrada con QR y te la mandamos por mail.</p>
+          <p class="seal">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            </svg>
+            El cobro lo procesa Mercado Pago.
+          </p>
+        </aside>
+      </form>
+    </div>
+  </main>
+
+  <SiteFooter />
+
+  <style is:global>
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 32px 16px;
+    }
+    .missing {
+      max-width: 46ch;
+      margin: 40px 0;
+      display: grid;
+      gap: 16px;
+      justify-items: start;
+    }
+    .missing[hidden] {
+      display: none;
+    }
+    .nojs {
+      margin: 0 0 20px;
+      padding: 14px;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-1);
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .err[hidden] {
+      display: none;
+    }
+    .missing h1 {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .missing p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* ---------- encabezado de la noche ---------- */
+    .event {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 0 0 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .event .cal {
+      border: 1px solid var(--gold-500);
+      padding: 9px 12px;
+      text-align: center;
+      line-height: 1;
+      flex: none;
+      background: rgba(207, 167, 107, 0.07);
+    }
+    .event .cal .d {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gold-300);
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .event .cal .m {
+      display: block;
+      font-size: 8px;
+      letter-spacing: 0.3em;
+      margin-top: 5px;
+      color: var(--gold-500);
+      font-weight: 700;
+    }
+    .event h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.2vw, 36px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+    .event p {
+      margin: 7px 0 0;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      line-height: 1.6;
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 366px;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .h {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 10.5px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-500);
+      font-weight: 700;
+      margin: 0 0 14px;
+      padding: 0;
+    }
+    .h::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    /* ---------- formulario ---------- */
+    .block {
+      border: 0;
+      margin: 0 0 32px;
+      padding: 0;
+      min-width: 0;
+    }
+    .field {
+      margin: 0 0 16px;
+    }
+    .field label {
+      margin-bottom: 6px;
+    }
+    .field input {
+      min-height: 48px;
+      font-size: 15px;
+    }
+    .field-note {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--ink-dim);
+      line-height: 1.6;
+    }
+
+    .methods {
+      display: grid;
+      gap: 1px;
+      background: var(--line);
+    }
+    .method {
+      position: relative;
+      display: block;
+      cursor: pointer;
+      background: var(--monaco-black);
+      margin: 0;
+      font-size: inherit;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--ink);
+      font-weight: 400;
+    }
+    .method input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      margin: 0;
+    }
+    .method-body {
+      display: grid;
+      gap: 4px;
+      padding: 16px 20px 16px 50px;
+      background: var(--monaco-surface);
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .method-body::before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+    }
+    .method:hover .method-body {
+      background: var(--monaco-surface-2);
+    }
+    .method input:checked + .method-body {
+      background: linear-gradient(100deg, rgba(207, 167, 107, 0.11), var(--monaco-surface) 62%);
+      box-shadow: inset 0 0 0 1px var(--gold-500);
+    }
+    .method input:checked + .method-body::before {
+      background: var(--gold-gradient);
+      border-color: var(--gold-300);
+      box-shadow: inset 0 0 0 3px var(--monaco-surface);
+    }
+    .method input:focus-visible + .method-body {
+      box-shadow: inset 0 0 0 1px var(--gold-500), var(--focus);
+    }
+    .method-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .method-note {
+      font-size: 11.5px;
+      color: var(--ink-dim);
+      line-height: 1.5;
+    }
+
+    /* ---------- resumen ---------- */
+    .summary {
+      position: sticky;
+      top: 92px;
+      border: 1px solid var(--line-strong);
+      background: var(--monaco-surface);
+      padding: 22px;
+      box-shadow: 0 40px 70px -50px rgba(0, 0, 0, 1);
+    }
+    .summary h2 {
+      margin: 0;
+      font-size: 10px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold-500);
+      font-weight: 800;
+    }
+    .summary .when {
+      margin: 6px 0 0;
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .summary dl {
+      margin: 18px 0 0;
+      padding: 16px 0 0;
+      border-top: 1px solid var(--line);
+      display: grid;
+    }
+    .summary .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      font-size: 12px;
+      color: var(--ink-dim);
+    }
+    .summary .line span:last-child {
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+    .summary .line.total {
+      margin-top: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line-strong);
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-500);
+      font-weight: 700;
+      align-items: baseline;
+    }
+    .summary .line.total span:last-child {
+      font-family: var(--font-display);
+      font-size: 28px;
+      letter-spacing: 0.01em;
+      font-weight: 700;
+      color: var(--gold-300);
+    }
+    .summary .pay {
+      margin: 20px 0 0;
+      letter-spacing: 0.16em;
+    }
+    .summary .pay[aria-busy='true'] {
+      cursor: progress;
+    }
+    .form-error {
+      margin: 16px 0 0;
+      padding: 11px 12px;
+      border: 1px solid rgba(190, 29, 13, 0.5);
+      background: rgba(190, 29, 13, 0.14);
+      border-radius: var(--radius-1);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+    .form-error::before {
+      content: '';
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: var(--red-400);
+      margin-right: 7px;
+      vertical-align: 2px;
+    }
+    .summary .fine {
+      margin: 14px 0 0;
+      font-size: 10.5px;
+      color: var(--ink-dim);
+      line-height: 1.6;
+    }
+    .summary .seal {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      margin: 14px 0 0;
+      font-size: 10px;
+      color: var(--ink-dim);
+      line-height: 1.55;
+    }
+    .summary .seal svg {
+      flex: none;
+      margin-top: 2px;
+      color: var(--gold-700);
+    }
+
+    @media (max-width: 940px) {
+      .shell {
+        padding: 26px 20px 8px;
+      }
+      .cols {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+      }
+      .summary {
+        position: static;
+      }
+    }
+  </style>
+
+  <script>
+    import { load, findNight, formatMoney, update } from '../../lib/store.ts';
+    import { availableFor, approveOrder, createOrder, quote } from '../../lib/orders.ts';
+    import { labelOf } from '../../lib/catalog.ts';
+
+    const params = new URLSearchParams(location.search);
+    const nightId = params.get('noche') || '';
+    const sectionId = params.get('seccion') || '';
+    const requested = Number(params.get('cant'));
+    const catalog = load();
+    const night = nightId ? findNight(catalog, nightId) : undefined;
+    const section = night
+      ? night.sections.find(function (candidate) {
+          return candidate.id === sectionId;
+        })
+      : undefined;
+
+    const missing = document.getElementById('missing');
+    const checkout = document.getElementById('checkout');
+
+    const dowFmt = new Intl.DateTimeFormat('es-AR', { weekday: 'short' });
+    const monthFmt = new Intl.DateTimeFormat('es-AR', { month: 'long' });
+
+    function capital(word) {
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    }
+
+    function maxNow() {
+      if (!night || !section) return 0;
+      return Math.min(night.limitPerOrder || 6, availableFor(load(), nightId, section.id));
+    }
+
+    function init() {
+      const date = new Date(night.dateISO + 'T00:00:00');
+      const month = monthFmt.format(date);
+      const dow = capital(dowFmt.format(date).replace('.', ''));
+      const qty = Number.isInteger(requested) && requested > 0 ? requested : 1;
+      const rate = catalog.serviceFeeRate;
+      const priced = quote(section.price, qty);
+      const unit = formatMoney(section.price);
+
+      document.title = 'MONACO — Pago · ' + night.name + ' ' + labelOf(date);
+      document.querySelector('.back').setAttribute(
+        'href',
+        '/compra/?noche=' + encodeURIComponent(nightId)
+      );
+      document.querySelector('[data-cal-day]').textContent = String(date.getDate()).padStart(2, '0');
+      document.querySelector('[data-cal-month]').textContent = month.slice(0, 3).toUpperCase();
+      document.querySelector('[data-title]').textContent =
+        section.name + ' · ' + night.name + ' ' + date.getDate() + ' de ' + month;
+      document.querySelector('[data-sub]').textContent =
+        qty + (qty === 1 ? ' entrada' : ' entradas') + ' · ' + night.doorOpens + ' a ' + night.salesClose +
+        ' · Av. Córdoba 5432, Palermo';
+      document.querySelector('[data-when]').textContent =
+        dow + ' ' + labelOf(date) + ' · ' + night.doorOpens;
+      document.querySelector('[data-l-fee-label]').textContent =
+        'Cargo por servicio (' + Math.round(rate * 100) + '%)';
+      document.querySelector('[data-l-sec]').textContent = section.name + ' × ' + qty + ' · ' + unit;
+      document.querySelector('[data-l-sub]').textContent = formatMoney(priced.subtotal);
+      document.querySelector('[data-l-fee]').textContent = formatMoney(priced.fee);
+      document.querySelector('[data-l-total]').textContent = formatMoney(priced.total);
+
+      const payBtn = document.getElementById('pay-btn');
+      const payLabel = document.getElementById('pay-label');
+      const formError = document.getElementById('form-error');
+      const form = document.getElementById('pay-form');
+      let busy = false;
+
+      payLabel.textContent = 'Pagar ' + formatMoney(priced.total);
+
+      const fields = [
+        {
+          id: 'f-nombre',
+          err: 'e-nombre',
+          check: function (value) {
+            return value.trim().length >= 3 ? '' : 'Poné nombre y apellido de quien entra.';
+          }
+        },
+        {
+          id: 'f-email',
+          err: 'e-email',
+          check: function (value) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
+              ? ''
+              : 'Necesitamos un email válido para mandarte la entrada.';
+          }
+        },
+        {
+          id: 'f-doc',
+          err: 'e-doc',
+          check: function (value) {
+            if (value.trim() === '') return '';
+            return /^\d{7,8}$/.test(value.trim()) ? '' : 'El DNI son 7 u 8 números, sin puntos.';
+          }
+        }
+      ].map(function (field) {
+        return {
+          input: document.getElementById(field.id),
+          error: document.getElementById(field.err),
+          check: field.check
+        };
+      });
+
+      function setError(field, message) {
+        if (message) {
+          field.input.setAttribute('aria-invalid', 'true');
+          field.error.textContent = message;
+          field.error.hidden = false;
+        } else {
+          field.input.removeAttribute('aria-invalid');
+          field.error.textContent = '';
+          field.error.hidden = true;
+        }
+      }
+
+      fields.forEach(function (field) {
+        field.input.addEventListener('input', function () {
+          if (field.input.getAttribute('aria-invalid') === 'true') {
+            setError(field, field.check(field.input.value));
+          }
+        });
+      });
+
+      function showFormError(message) {
+        formError.textContent = message;
+        formError.hidden = false;
+      }
+
+      function clearFormError() {
+        formError.textContent = '';
+        formError.hidden = true;
+      }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (busy) return;
+        clearFormError();
+
+        let firstInvalid = null;
+        fields.forEach(function (field) {
+          const message = field.check(field.input.value);
+          setError(field, message);
+          if (message && !firstInvalid) firstInvalid = field.input;
+        });
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        if (maxNow() < qty) {
+          const left = maxNow();
+          showFormError(
+            left > 0
+              ? 'Quedan ' + left + ' entradas en ' + section.name + '. Volvé a elegir la cantidad.'
+              : 'Se agotaron las entradas de ' + section.name + '. Probá con otra sección u otra noche.'
+          );
+          return;
+        }
+
+        busy = true;
+        payBtn.disabled = true;
+        payBtn.setAttribute('aria-busy', 'true');
+        payLabel.textContent = 'Procesando pago…';
+
+        const buyer = {
+          name: document.getElementById('f-nombre').value.trim(),
+          email: document.getElementById('f-email').value.trim()
+        };
+        const methodInput = form.querySelector('input[name="metodo"]:checked');
+        const method = methodInput ? methodInput.value : 'mercadopago';
+
+        window.setTimeout(function () {
+          let created = null;
+          try {
+            update(function (live) {
+              const liveNight = findNight(live, nightId);
+              const liveSection = liveNight
+                ? liveNight.sections.find(function (candidate) {
+                    return candidate.id === sectionId;
+                  })
+                : undefined;
+              if (!liveNight || !liveSection) throw new Error('missing');
+              if (availableFor(live, nightId, sectionId) < qty) throw new Error('stock');
+              const now = new Date().toISOString();
+              created = approveOrder(
+                createOrder({
+                  nightId: nightId,
+                  sectionId: sectionId,
+                  qty: qty,
+                  unitPrice: liveSection.price,
+                  buyer: buyer,
+                  method: method,
+                  channel: 'online',
+                  sequence: live.sequence,
+                  createdAt: now
+                }),
+                now
+              );
+              live.orders.push(created);
+              live.sequence = live.sequence + 1;
+            });
+          } catch (error) {
+            busy = false;
+            payBtn.disabled = false;
+            payBtn.removeAttribute('aria-busy');
+            payLabel.textContent = 'Pagar ' + formatMoney(priced.total);
+            showFormError(
+              error && error.message === 'stock'
+                ? 'Alguien compró esas entradas mientras completabas el pago. Volvé a elegir la cantidad.'
+                : 'No pudimos cerrar la compra. Volvé a empezar desde la cartelera.'
+            );
+            return;
+          }
+
+          location.assign('/entrada/?o=' + encodeURIComponent(created.token));
+        }, 700);
+      });
+    }
+
+    const validNumbers =
+      Number.isInteger(requested) && requested > 0 && requested <= (night ? night.limitPerOrder || 6 : 0);
+    const available = night && section ? availableFor(catalog, nightId, section.id) : 0;
+
+    if (!night || !section || !validNumbers) {
+      missing.hidden = false;
+    } else if (available < requested) {
+      document.getElementById('missing-h').textContent = 'Ya no quedan esas entradas';
+      document.getElementById('missing-text').textContent =
+        'De ' + section.name + ' quedan ' + available + ' de las ' + requested + ' que pediste. Elegí otra cantidad.';
+      const back = document.querySelector('.missing .btn');
+      if (back) {
+        back.setAttribute('href', '/compra/?noche=' + encodeURIComponent(nightId));
+        back.textContent = 'Volver a la sección';
+      }
+      missing.hidden = false;
+    } else {
+      checkout.hidden = false;
+      init();
+    }
+  </script>
+</Base>

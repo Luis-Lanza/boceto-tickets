@@ -1,0 +1,703 @@
+---
+import Base from '../layouts/Base.astro';
+import Lockup from '../components/Lockup.astro';
+import SiteFooter from '../components/public/SiteFooter.astro';
+---
+
+<Base
+  title="MONACO Lounge — Entradas"
+  description="Cuatro noches por semana, tres secciones por noche. Comprá online y entrá con un QR que se escanea una sola vez."
+>
+  <header class="nav">
+    <Lockup />
+    <ul>
+      <li><a href="#noches">Noches</a></li>
+      <li><a href="#como">Cómo funciona</a></li>
+    </ul>
+    <a class="nav-link" href="#noches">Comprar entradas</a>
+  </header>
+
+  <main id="contenido">
+    <noscript>
+      <p class="nojs">Necesitás JavaScript para ver las noches y comprar: el estado de la venta vive en este navegador.</p>
+    </noscript>
+
+    <section class="hero" aria-labelledby="h1">
+      <div class="hero-in">
+        <p class="kicker">Av. Córdoba 5432 · Palermo</p>
+
+        <div class="brandmark">
+          <h1 id="h1">
+            <img class="hero-logo" src="/brand/monaco-monogram.png" alt="" width="98" height="132" />
+            <b class="wm-word">MÓNACO</b>
+            <span class="wm-lounge">Lounge</span>
+          </h1>
+        </div>
+
+        <p class="lede">
+          Cuatro noches por semana, tres secciones por noche.
+          <b>Comprás online, entrás con un QR</b> que se escanea una sola vez.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary hero-btn" href="#noches">Comprar entradas</a>
+          <a class="btn hero-btn" href="#como">Cómo funciona</a>
+        </div>
+        <p class="hero-note">Venta online hasta el cierre de cada noche · +18 con DNI</p>
+      </div>
+    </section>
+
+    <section class="nights-sec" id="noches" aria-labelledby="n-title">
+      <div class="sec-head">
+        <h2 id="n-title">Elegí la noche</h2>
+        <p id="week-label">Esta semana</p>
+      </div>
+
+      <ul class="nights" id="nights"></ul>
+      <p class="nights-empty" id="nights-empty" hidden>No hay noches publicadas para esta semana.</p>
+    </section>
+
+    <section class="how" id="como" aria-labelledby="c-title">
+      <div class="sec-head">
+        <h2 id="c-title">Cómo funciona</h2>
+      </div>
+      <ol>
+        <li>
+          <span class="n" aria-hidden="true">I</span>
+          <h3>Elegís la noche y la sección</h3>
+          <p>Básica, VIP o Black. Ves el precio y cuánto queda de cada una antes de pagar.</p>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">II</span>
+          <h3>Pagás con Mercado Pago</h3>
+          <p>Dinero en cuenta, tarjeta o efectivo en Rapipago. El cobro lo procesa Mercado Pago.</p>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">III</span>
+          <h3>Entrás con el QR</h3>
+          <p>Queda en tu entrada y se escanea una sola vez. En la puerta te piden el DNI.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <SiteFooter />
+
+  <template id="tpl-night">
+    <li>
+      <a class="night" href="/compra/">
+        <span class="top">
+          <span class="day" data-day>00</span>
+          <span class="dow"><span data-dow>—</span><span data-mon>—</span></span>
+          <span class="time">Apertura<b data-opens>—</b></span>
+        </span>
+        <span class="nm" data-name>—</span>
+        <span class="gn" data-sections>—</span>
+        <span class="chip" data-chip><span class="dot" aria-hidden="true"></span><span data-chip-text>—</span></span>
+        <span class="sold" data-sold>—</span>
+        <span class="foot">
+          <span class="from">Desde<b data-from>—</b></span>
+          <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </span>
+      </a>
+    </li>
+  </template>
+
+  <template id="tpl-night-out">
+    <li>
+      <div class="night is-out">
+        <span class="top">
+          <span class="day" data-day>00</span>
+          <span class="dow"><span data-dow>—</span><span data-mon>—</span></span>
+          <span class="time">Apertura<b data-opens>—</b></span>
+        </span>
+        <span class="nm" data-name>—</span>
+        <span class="gn" data-sections>—</span>
+        <span class="chip" data-chip><span class="dot" aria-hidden="true"></span><span data-chip-text>—</span></span>
+        <span class="sold" data-sold>—</span>
+        <span class="foot">
+          <span class="out-note" data-note>—</span>
+        </span>
+      </div>
+    </li>
+  </template>
+
+  <style is:global>
+    /* ---------------- nav ---------------- */
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 20px 32px;
+    }
+    .nav ul {
+      display: flex;
+      gap: 26px;
+      margin: 0 0 0 auto;
+      padding: 0;
+      list-style: none;
+    }
+    .nav ul a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 8px 0;
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .nav ul a:hover {
+      color: var(--gold-300);
+    }
+    .nav-link {
+      border: 1px solid var(--line-strong);
+      padding: 12px 16px;
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: var(--radius-1);
+      white-space: nowrap;
+    }
+    .nav-link:hover {
+      border-color: var(--gold-500);
+      color: var(--gold-300);
+    }
+
+    /* ---------------- hero ---------------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: -40% -10% auto auto;
+      width: 56%;
+      height: 190%;
+      pointer-events: none;
+      background: linear-gradient(255deg, transparent 26%, var(--red-glow) 47%, transparent 58%);
+      transform: rotate(6deg);
+      filter: blur(2px);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(620px 320px at 8% 8%, var(--gold-glow), transparent 66%),
+        radial-gradient(520px 300px at 92% 78%, rgba(167, 74, 42, 0.14), transparent 70%);
+    }
+    .hero-in {
+      position: relative;
+      z-index: 1;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 64px 32px 72px;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      font-size: 10.5px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-500);
+      font-weight: 600;
+    }
+    .kicker::before {
+      content: '';
+      width: 26px;
+      height: 1px;
+      background: var(--gold-700);
+    }
+    .brandmark {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin: 26px 0 0;
+    }
+    .brandmark h1 {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 0;
+      font-weight: 400;
+    }
+    .brandmark .hero-logo {
+      display: block;
+      height: clamp(96px, 14vw, 168px);
+      width: auto;
+    }
+    .wm-word {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(56px, 9vw, 120px);
+      line-height: 0.9;
+      letter-spacing: 0.055em;
+      color: transparent;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .wm-lounge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      letter-spacing: var(--track-lounge);
+      text-transform: uppercase;
+      color: var(--gold-300);
+      font-style: normal;
+    }
+    .wm-lounge::before {
+      content: '';
+      width: 42px;
+      height: 1px;
+      background: var(--gold-700);
+      flex: none;
+    }
+    .lede {
+      margin: 30px 0 0;
+      font-size: clamp(15px, 1.4vw, 18px);
+      color: var(--ink-muted);
+      max-width: 46ch;
+    }
+    .lede b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin: 32px 0 0;
+    }
+    .hero-btn {
+      min-height: 54px;
+      padding: 0 28px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+    }
+    .hero-note {
+      margin: 16px 0 0;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+
+    /* ---------------- noches ---------------- */
+    .nights-sec {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 56px 32px 24px;
+      scroll-margin-top: 24px;
+    }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 0 0 20px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    .sec-head p {
+      margin: 0;
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+    .nights {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+    }
+    .nights > li {
+      background: var(--monaco-black);
+      display: flex;
+    }
+    .night {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 258px;
+      padding: 22px;
+      text-decoration: none;
+      background: var(--monaco-surface);
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    a.night:hover {
+      background: var(--monaco-surface-2);
+      border-color: var(--gold-500);
+    }
+    .night .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .night .day {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 0.9;
+      color: var(--gold-300);
+      font-variant-numeric: tabular-nums;
+    }
+    .night .dow {
+      font-size: 9.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      font-weight: 700;
+      line-height: 1.6;
+      display: grid;
+    }
+    .night .time {
+      text-align: right;
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+    .night .time b {
+      display: block;
+      color: var(--ink-muted);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .night .nm {
+      margin: auto 0 0;
+      padding-top: 20px;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+    .night .gn {
+      margin: 5px 0 0;
+      font-size: 11.5px;
+      color: var(--ink-dim);
+      letter-spacing: 0.04em;
+    }
+    .night .chip {
+      align-self: flex-start;
+      margin-top: 12px;
+    }
+    .night .sold {
+      margin: 8px 0 0;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .night .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .night .from {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+    .night .from b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 17px;
+      letter-spacing: 0.01em;
+      color: var(--gold-300);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .night .arrow {
+      color: var(--gold-500);
+      flex: none;
+    }
+    a.night:hover .arrow {
+      color: var(--gold-100);
+    }
+    .night.is-out {
+      opacity: 0.6;
+      background: transparent;
+      border: 1px dashed var(--line);
+    }
+    .night.is-out .day {
+      color: var(--ink-dim);
+    }
+    .night.is-out .foot {
+      display: block;
+      border-top: 0;
+      margin-top: 14px;
+      padding-top: 0;
+    }
+    .night.is-out .out-note {
+      font-size: 11px;
+      color: var(--ink-dim);
+      line-height: 1.55;
+    }
+    .nights-empty {
+      margin: 0;
+      padding: 22px;
+      border: 1px dashed var(--line-strong);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .nojs {
+      max-width: var(--max-w);
+      margin: 24px auto 0;
+      padding: 0 32px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* ---------------- cómo funciona ---------------- */
+    .how {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 64px 32px 48px;
+      scroll-margin-top: 24px;
+    }
+    .how ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+    }
+    .how li {
+      background: var(--monaco-black);
+      padding: 28px 24px 24px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+    .how .n {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold-700);
+      line-height: 1;
+    }
+    .how h3 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-300);
+    }
+    .how p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1080px) {
+      .nights {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .nav,
+      .hero-in,
+      .nights-sec,
+      .how {
+        padding-left: 22px;
+        padding-right: 22px;
+      }
+      .nav ul {
+        display: none;
+      }
+      .nav-link {
+        margin-left: auto;
+      }
+      .how ol {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 420px) {
+      .nav {
+        gap: 12px;
+        padding: 16px 16px;
+      }
+      .nav-link {
+        padding: 10px 12px;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+      }
+    }
+    @media (max-width: 640px) {
+      .hero-in {
+        padding-top: 38px;
+        padding-bottom: 46px;
+      }
+      .nights {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .night {
+        min-height: 0;
+        padding: 20px;
+      }
+      .hero-cta {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .hero-btn {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <script>
+    import { load, formatMoney } from '../lib/store.ts';
+    import { availableFor, capacityTotal, soldTotal } from '../lib/orders.ts';
+    import { labelOf } from '../lib/catalog.ts';
+
+    const catalog = load();
+    const list = document.getElementById('nights');
+    const empty = document.getElementById('nights-empty');
+    const weekLabel = document.getElementById('week-label');
+    const tplReady = document.getElementById('tpl-night');
+    const tplOut = document.getElementById('tpl-night-out');
+
+    const dowFmt = new Intl.DateTimeFormat('es-AR', { weekday: 'short' });
+    const monthFmt = new Intl.DateTimeFormat('es-AR', { month: 'long' });
+
+    function capital(word) {
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    }
+
+    function dayOf(night) {
+      return new Date(night.dateISO + 'T00:00:00');
+    }
+
+    function sectionLine(night) {
+      const names = night.sections.map(function (section) {
+        return section.name;
+      });
+      if (names.length === 0) return 'Sin secciones';
+      if (names.length === 1) return names[0];
+      return names.slice(0, -1).join(', ') + ' y ' + names[names.length - 1];
+    }
+
+    function chipFor(remaining, paused) {
+      if (paused) return ['chip-off', 'Venta pausada'];
+      if (remaining <= 0) return ['chip-stop', 'Agotada'];
+      if (remaining <= 40) return ['chip-warn', 'Últimas ' + remaining];
+      return ['chip-ok', 'En venta'];
+    }
+
+    function fillCard(root, night, remaining, sold, capacity) {
+      const date = dayOf(night);
+      const dow = capital(dowFmt.format(date).replace('.', ''));
+      const label = labelOf(date).split(' ');
+      root.querySelector('[data-day]').textContent = label[0].padStart(2, '0');
+      root.querySelector('[data-dow]').textContent = dow;
+      root.querySelector('[data-mon]').textContent = capital(label[1] || '');
+      root.querySelector('[data-opens]').textContent = night.doorOpens;
+      root.querySelector('[data-name]').textContent = night.name;
+      root.querySelector('[data-sections]').textContent = sectionLine(night);
+      const chip = chipFor(remaining, night.state === 'paused');
+      const chipEl = root.querySelector('[data-chip]');
+      chipEl.classList.remove('chip-ok', 'chip-warn', 'chip-stop', 'chip-off');
+      chipEl.classList.add(chip[0]);
+      root.querySelector('[data-chip-text]').textContent = chip[1];
+      root.querySelector('[data-sold]').textContent = sold + ' de ' + capacity + ' vendidas';
+    }
+
+    function renderNights() {
+      if (!list || !tplReady || !tplOut) return;
+      const nights = catalog.nights;
+      if (nights.length === 0) {
+        if (empty) empty.hidden = false;
+        return;
+      }
+      if (empty) empty.hidden = true;
+
+      const first = dayOf(nights[0]);
+      const last = dayOf(nights[nights.length - 1]);
+      const month = monthFmt.format(last);
+      if (weekLabel) {
+        weekLabel.textContent =
+          first.getMonth() === last.getMonth()
+            ? 'Semana del ' + first.getDate() + ' al ' + last.getDate() + ' de ' + month
+            : 'Semana del ' + labelOf(first) + ' al ' + labelOf(last);
+      }
+
+      for (const night of nights) {
+        const sold = soldTotal(catalog, night.id);
+        const capacity = capacityTotal(night);
+        const remaining = Math.max(0, capacity - sold);
+        const prices = night.sections
+          .filter(function (section) {
+            return section.selling && availableFor(catalog, night.id, section.id) > 0;
+          })
+          .map(function (section) {
+            return section.price;
+          });
+        const from = prices.length > 0 ? Math.min.apply(null, prices) : 0;
+        const open = remaining > 0 && night.state === 'open' && from > 0;
+        const template = open ? tplReady : tplOut;
+        const node = template.content.cloneNode(true).firstElementChild;
+        fillCard(node, night, remaining, sold, capacity);
+        if (open) {
+          const link = node.querySelector('a.night');
+          if (link) link.href = '/compra/?noche=' + encodeURIComponent(night.id);
+          const priceEl = node.querySelector('[data-from]');
+          if (priceEl) priceEl.textContent = formatMoney(from);
+        } else {
+          const note = node.querySelector('[data-note]');
+          if (note) {
+            note.textContent =
+              night.state === 'paused'
+                ? 'Venta online pausada. En puerta hasta las ' + night.salesClose + '.'
+                : 'Agotada online. En puerta hasta las ' + night.salesClose + '.';
+          }
+        }
+        list.appendChild(node);
+      }
+    }
+
+    renderNights();
+  </script>
+</Base>

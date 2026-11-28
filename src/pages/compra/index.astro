@@ -1,0 +1,788 @@
+---
+import Base from '../../layouts/Base.astro';
+import PublicTopBar from '../../components/public/PublicTopBar.astro';
+import SiteFooter from '../../components/public/SiteFooter.astro';
+---
+
+<Base
+  title="MONACO — Elegí tu sección"
+  description="Elegí la sección y la cantidad de entradas. El cargo por servicio es del 6% y se muestra antes de pagar."
+>
+  <PublicTopBar step={2} backHref="/" backLabel="Cambiar noche" />
+
+  <main id="contenido" class="shell">
+    <noscript>
+      <p class="nojs">Necesitás JavaScript para ver esta pantalla: el estado de la venta vive en este navegador.</p>
+    </noscript>
+
+    <section class="missing" id="missing" aria-labelledby="missing-h" hidden>
+      <h1 id="missing-h">No encontramos esa noche</h1>
+      <p>El enlace no trae una noche de esta semana. Elegí una desde la cartelera.</p>
+      <a class="btn btn-primary" href="/">Ver las noches</a>
+    </section>
+
+    <div id="picker" hidden>
+      <div class="event">
+        <span class="cal" aria-hidden="true">
+          <span class="d" data-cal-day>—</span>
+          <span class="m" data-cal-month>—</span>
+        </span>
+        <div>
+          <h1 data-title>—</h1>
+          <p data-sub>—</p>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div>
+          <p class="h" id="mapa">Ubicación de las secciones</p>
+          <div class="map" role="group" aria-labelledby="mapa">
+            <div class="zone" data-zone="basica">Básica<small>Planta baja</small></div>
+            <div class="zone" data-zone="vip">VIP<small>Planta alta</small></div>
+            <div class="zone" data-zone="black">Black<small>Box privado</small></div>
+          </div>
+
+          <fieldset class="secs" id="secs">
+            <legend class="h">1 · Elegí tu sección</legend>
+
+            <label class="sec">
+              <input type="radio" name="seccion" value="" data-section="basica" />
+              <span class="body">
+                <span class="mark" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8">
+                    <path d="M20 6L9 17l-5-5"></path>
+                  </svg>
+                </span>
+                <span class="name" data-name>Básica</span>
+                <span class="note" data-note></span>
+                <span class="price"><span data-price>—</span><small>por persona</small></span>
+                <span class="stock chip" data-stock><span class="dot" aria-hidden="true"></span><span data-stock-text>—</span></span>
+              </span>
+            </label>
+
+            <label class="sec">
+              <input type="radio" name="seccion" value="" data-section="vip" />
+              <span class="body">
+                <span class="mark" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8">
+                    <path d="M20 6L9 17l-5-5"></path>
+                  </svg>
+                </span>
+                <span class="name" data-name>VIP</span>
+                <span class="note" data-note></span>
+                <span class="price"><span data-price>—</span><small>por persona</small></span>
+                <span class="stock chip" data-stock><span class="dot" aria-hidden="true"></span><span data-stock-text>—</span></span>
+              </span>
+            </label>
+
+            <label class="sec">
+              <input type="radio" name="seccion" value="" data-section="black" />
+              <span class="body">
+                <span class="mark" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8">
+                    <path d="M20 6L9 17l-5-5"></path>
+                  </svg>
+                </span>
+                <span class="name" data-name>Black</span>
+                <span class="note" data-note></span>
+                <span class="price"><span data-price>—</span><small>por persona</small></span>
+                <span class="stock chip" data-stock><span class="dot" aria-hidden="true"></span><span data-stock-text>—</span></span>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="qty-block">
+            <p class="h" id="q-h">2 · Cantidad</p>
+            <div class="qty-row">
+              <p><b id="q-sec">—</b>Entradas para esta sección</p>
+              <div class="stepper" role="group" aria-labelledby="q-h">
+                <button type="button" id="minus" aria-label="Quitar una entrada">−</button>
+                <output id="qty" aria-live="polite">1</output>
+                <button type="button" id="plus" aria-label="Agregar una entrada">+</button>
+              </div>
+            </div>
+            <p class="qty-hint" id="q-hint">Máximo 6 entradas por compra. Todas las entradas del mismo código entran juntas.</p>
+          </div>
+        </div>
+
+        <aside class="summary" aria-labelledby="res">
+          <h2 id="res">Resumen</h2>
+          <p class="when" data-when>—</p>
+
+          <dl>
+            <div class="line"><span data-l-sec>—</span><span data-l-sub>—</span></div>
+            <div class="line"><span data-l-fee-label>Cargo por servicio (6%)</span><span data-l-fee>—</span></div>
+            <div class="line total"><span>Total</span><span data-l-total>—</span></div>
+          </dl>
+
+          <button class="btn btn-primary btn-lg btn-block pay" id="pay" type="button" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            </svg>
+            <span id="pay-label">Elegí una sección</span>
+          </button>
+
+          <p class="fine">Después del pago te damos el QR al instante. Reembolso hasta 72 h antes de la noche.</p>
+          <p class="seal">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            </svg>
+            El cobro lo procesa Mercado Pago.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter />
+
+  <style is:global>
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 32px 16px;
+    }
+    .missing {
+      max-width: 46ch;
+      margin: 40px 0;
+      display: grid;
+      gap: 16px;
+      justify-items: start;
+    }
+    .missing[hidden] {
+      display: none;
+    }
+    .nojs {
+      margin: 0 0 20px;
+      padding: 14px;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-1);
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .missing h1 {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .missing p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* ---------- encabezado de la noche ---------- */
+    .event {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 0 0 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .event .cal {
+      border: 1px solid var(--gold-500);
+      padding: 9px 12px;
+      text-align: center;
+      line-height: 1;
+      flex: none;
+      background: rgba(207, 167, 107, 0.07);
+    }
+    .event .cal .d {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gold-300);
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .event .cal .m {
+      display: block;
+      font-size: 8px;
+      letter-spacing: 0.3em;
+      margin-top: 5px;
+      color: var(--gold-500);
+      font-weight: 700;
+    }
+    .event h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.2vw, 36px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+    .event p {
+      margin: 7px 0 0;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      line-height: 1.6;
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 366px;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .h {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 10.5px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-500);
+      font-weight: 700;
+      margin: 0 0 14px;
+    }
+    .h::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    /* ---------- mapa del salón ---------- */
+    .map {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.8fr;
+      gap: 1px;
+      margin: 0 0 34px;
+      border: 1px solid var(--line);
+      background: var(--line);
+    }
+    .zone {
+      padding: 13px 10px;
+      text-align: center;
+      line-height: 1.35;
+      background: var(--monaco-surface);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .zone small {
+      display: block;
+      font-size: 9px;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+      text-transform: none;
+      opacity: 0.85;
+      margin-top: 3px;
+    }
+    .zone[data-active] {
+      background: rgba(207, 167, 107, 0.13);
+      color: var(--gold-100);
+      box-shadow: inset 0 0 0 1px var(--gold-500);
+    }
+
+    /* ---------- secciones ---------- */
+    .secs {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 1px;
+      background: var(--line);
+    }
+    .sec {
+      position: relative;
+      display: block;
+      cursor: pointer;
+      background: var(--monaco-black);
+      margin: 0;
+      font-size: inherit;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--ink);
+    }
+    .sec input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      margin: 0;
+    }
+    .sec .body {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 4px 16px;
+      align-items: center;
+      padding: 20px;
+      background: var(--monaco-surface);
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .sec:hover .body {
+      background: var(--monaco-surface-2);
+    }
+    .sec input:checked + .body {
+      background: linear-gradient(100deg, rgba(207, 167, 107, 0.11), var(--monaco-surface) 62%);
+      box-shadow: inset 0 0 0 1px var(--gold-500);
+    }
+    .sec input:focus-visible + .body {
+      box-shadow: inset 0 0 0 1px var(--gold-500), var(--focus);
+    }
+    .sec input:disabled + .body {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .sec.is-off {
+      cursor: not-allowed;
+    }
+    .sec[hidden] {
+      display: none;
+    }
+    .mark {
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--line-strong);
+      grid-area: 1 / 1;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .mark svg {
+      opacity: 0;
+      color: var(--paper-ink);
+    }
+    .sec input:checked + .body .mark {
+      background: var(--gold-gradient);
+      border-color: var(--gold-300);
+    }
+    .sec input:checked + .body .mark svg {
+      opacity: 1;
+    }
+    .sec .name {
+      grid-area: 1 / 2;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .sec .note {
+      grid-area: 2 / 2;
+      font-size: 11.5px;
+      color: var(--ink-dim);
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+    }
+    .sec .price {
+      grid-area: 1 / 3 / 4 / 4;
+      align-self: center;
+      text-align: right;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--gold-300);
+      font-variant-numeric: tabular-nums;
+    }
+    .sec .price small {
+      display: block;
+      font-family: var(--font-ui);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      margin-top: 4px;
+    }
+    .sec .stock {
+      grid-area: 3 / 2;
+      justify-self: start;
+      margin-top: 6px;
+    }
+
+    /* ---------- cantidad ---------- */
+    .qty-block {
+      margin: 32px 0 0;
+    }
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      border: 1px solid var(--line);
+      background: var(--monaco-surface);
+      flex-wrap: wrap;
+    }
+    .qty-row p {
+      margin: 0;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+    .qty-row p b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 16px;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      text-transform: none;
+      margin-bottom: 2px;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line-strong);
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .stepper button {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 19px;
+      line-height: 1;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .stepper button:hover:not(:disabled) {
+      background: rgba(232, 200, 150, 0.1);
+      color: var(--gold-300);
+    }
+    .stepper button:disabled {
+      color: #5b5148;
+      cursor: not-allowed;
+    }
+    .stepper output {
+      min-width: 36px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .qty-hint {
+      margin: 11px 0 0;
+      font-size: 11px;
+      color: var(--ink-dim);
+      line-height: 1.5;
+    }
+
+    /* ---------- resumen ---------- */
+    .summary {
+      position: sticky;
+      top: 92px;
+      border: 1px solid var(--line-strong);
+      background: var(--monaco-surface);
+      padding: 22px;
+      box-shadow: 0 40px 70px -50px rgba(0, 0, 0, 1);
+    }
+    .summary h2 {
+      margin: 0;
+      font-size: 10px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold-500);
+      font-weight: 800;
+    }
+    .summary .when {
+      margin: 6px 0 0;
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .summary dl {
+      margin: 18px 0 0;
+      padding: 16px 0 0;
+      border-top: 1px solid var(--line);
+      display: grid;
+    }
+    .summary .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      font-size: 12px;
+      color: var(--ink-dim);
+    }
+    .summary .line span:last-child {
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+    .summary .line.total {
+      margin-top: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line-strong);
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-500);
+      font-weight: 700;
+      align-items: baseline;
+    }
+    .summary .line.total span:last-child {
+      font-family: var(--font-display);
+      font-size: 28px;
+      letter-spacing: 0.01em;
+      font-weight: 700;
+      color: var(--gold-300);
+    }
+    .summary .pay {
+      margin: 20px 0 0;
+      letter-spacing: 0.16em;
+    }
+    .summary .fine {
+      margin: 14px 0 0;
+      font-size: 10.5px;
+      color: var(--ink-dim);
+      line-height: 1.6;
+    }
+    .summary .seal {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      margin: 14px 0 0;
+      font-size: 10px;
+      color: var(--ink-dim);
+      line-height: 1.55;
+    }
+    .summary .seal svg {
+      flex: none;
+      margin-top: 2px;
+      color: var(--gold-700);
+    }
+
+    @media (max-width: 940px) {
+      .shell {
+        padding: 26px 20px 8px;
+      }
+      .cols {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+      }
+      .summary {
+        position: static;
+      }
+    }
+    @media (max-width: 560px) {
+      .sec .body {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 5px 14px;
+        padding: 16px;
+      }
+      .sec .mark {
+        grid-area: 1 / 1;
+      }
+      .sec .name {
+        grid-area: 1 / 2;
+      }
+      .sec .note {
+        grid-area: 2 / 2;
+      }
+      .sec .stock {
+        grid-area: 3 / 2;
+      }
+      .sec .price {
+        grid-area: 4 / 2;
+        text-align: left;
+        margin-top: 10px;
+        font-size: 17px;
+      }
+      .sec .price small {
+        display: inline;
+        margin-left: 6px;
+      }
+    }
+  </style>
+
+  <script>
+    import { load, findNight, formatMoney } from '../../lib/store.ts';
+    import { availableFor, quote } from '../../lib/orders.ts';
+    import { labelOf } from '../../lib/catalog.ts';
+
+    const params = new URLSearchParams(location.search);
+    const nightId = params.get('noche') || '';
+    const catalog = load();
+    const night = nightId ? findNight(catalog, nightId) : undefined;
+
+    const missing = document.getElementById('missing');
+    const picker = document.getElementById('picker');
+
+    const dowFmt = new Intl.DateTimeFormat('es-AR', { weekday: 'short' });
+    const monthFmt = new Intl.DateTimeFormat('es-AR', { month: 'long' });
+
+    function capital(word) {
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    }
+
+    function stockLabel(available, selling) {
+      if (!selling) return ['chip-off', 'No disponible'];
+      if (available <= 0) return ['chip-stop', 'Agotada'];
+      if (available <= 10) return ['chip-warn', 'Últimas ' + available];
+      return ['chip-ok', 'Quedan ' + available];
+    }
+
+    function init() {
+      const date = new Date(night.dateISO + 'T00:00:00');
+      const month = monthFmt.format(date);
+      const dow = capital(dowFmt.format(date).replace('.', ''));
+      const sectionNames = night.sections.map(function (section) {
+        return section.name;
+      });
+      const sectionLine =
+        sectionNames.length > 1
+          ? sectionNames.slice(0, -1).join(', ') + ' y ' + sectionNames[sectionNames.length - 1]
+          : sectionNames.join('');
+
+      document.title = 'MONACO — ' + night.name + ' ' + labelOf(date) + ' · Elegí tu sección';
+      document.querySelector('[data-cal-day]').textContent = String(date.getDate()).padStart(2, '0');
+      document.querySelector('[data-cal-month]').textContent = month.slice(0, 3).toUpperCase();
+      document.querySelector('[data-title]').textContent = night.name + ' ' + date.getDate() + ' de ' + month;
+      document.querySelector('[data-sub]').textContent =
+        sectionLine + ' · ' + night.doorOpens + ' a ' + night.salesClose + ' · Av. Córdoba 5432, Palermo';
+      document.querySelector('[data-when]').textContent = dow + ' ' + labelOf(date) + ' · ' + night.doorOpens;
+      document.querySelector('[data-l-fee-label]').textContent =
+        'Cargo por servicio (' + Math.round(catalog.serviceFeeRate * 100) + '%)';
+      document.getElementById('q-hint').textContent =
+        'Máximo ' + (night.limitPerOrder || 6) + ' entradas por compra. Todas las entradas del mismo código entran juntas.';
+
+      const inputs = Array.prototype.slice.call(document.querySelectorAll('input[name="seccion"]'));
+      let firstAvailable = null;
+
+      for (const input of inputs) {
+        const id = input.dataset.section;
+        const section = night.sections.find(function (candidate) {
+          return candidate.id === id;
+        });
+        const card = input.closest('.sec');
+        const body = input.nextElementSibling;
+        if (!section || !body) {
+          if (card) card.hidden = true;
+          input.disabled = true;
+          continue;
+        }
+        input.value = String(section.price);
+        body.querySelector('[data-name]').textContent = section.name;
+        body.querySelector('[data-note]').textContent = section.blurb;
+        body.querySelector('[data-price]').textContent = formatMoney(section.price);
+
+        const available = availableFor(catalog, nightId, section.id);
+        const stock = stockLabel(available, section.selling);
+        const chip = body.querySelector('[data-stock]');
+        chip.classList.remove('chip-ok', 'chip-warn', 'chip-stop', 'chip-off');
+        chip.classList.add(stock[0]);
+        body.querySelector('[data-stock-text]').textContent = stock[1];
+
+        input.disabled = !section.selling || available <= 0;
+        if (input.disabled && card) card.classList.add('is-off');
+        if (!input.disabled && !firstAvailable) firstAvailable = input;
+      }
+
+      const pay = document.getElementById('pay');
+      const payLabel = document.getElementById('pay-label');
+      const qtyOut = document.getElementById('qty');
+      const minus = document.getElementById('minus');
+      const plus = document.getElementById('plus');
+      const qSec = document.getElementById('q-sec');
+      const lSec = document.querySelector('[data-l-sec]');
+      const lSub = document.querySelector('[data-l-sub]');
+      const lFee = document.querySelector('[data-l-fee]');
+      const lTotal = document.querySelector('[data-l-total]');
+      const zones = Array.prototype.slice.call(document.querySelectorAll('.zone'));
+      let qty = 1;
+      let href = '';
+
+      function selected() {
+        const input = inputs.find(function (candidate) {
+          return candidate.checked && !candidate.disabled;
+        });
+        if (!input) return null;
+        return night.sections.find(function (candidate) {
+          return candidate.id === input.dataset.section;
+        });
+      }
+
+      function maxQty(section) {
+        if (!section) return 0;
+        return Math.min(night.limitPerOrder || 6, availableFor(catalog, nightId, section.id));
+      }
+
+      function render() {
+        const section = selected();
+        const max = maxQty(section);
+
+        if (section && max > 0) {
+          qty = Math.min(Math.max(1, qty), max);
+        }
+        qtyOut.textContent = String(section && max > 0 ? qty : 1);
+        minus.disabled = !section || max <= 0 || qty <= 1;
+        plus.disabled = !section || max <= 0 || qty >= max;
+        qSec.textContent = section ? section.name : '—';
+
+        if (section && max > 0) {
+          const priced = quote(section.price, qty);
+          lSec.textContent = section.name + ' × ' + qty;
+          lSub.textContent = formatMoney(priced.subtotal);
+          lFee.textContent = formatMoney(priced.fee);
+          lTotal.textContent = formatMoney(priced.total);
+          href =
+            '/checkout/?noche=' +
+            encodeURIComponent(nightId) +
+            '&seccion=' +
+            encodeURIComponent(section.id) +
+            '&cant=' +
+            qty;
+          pay.disabled = false;
+          payLabel.textContent = 'Ir a pagar';
+        } else {
+          lSec.textContent = 'Sin sección';
+          lSub.textContent = '—';
+          lFee.textContent = '—';
+          lTotal.textContent = '—';
+          href = '';
+          pay.disabled = true;
+          payLabel.textContent = 'Sin entradas disponibles';
+        }
+
+        zones.forEach(function (zone) {
+          if (section && zone.dataset.zone === section.id) zone.setAttribute('data-active', '');
+          else zone.removeAttribute('data-active');
+        });
+      }
+
+      inputs.forEach(function (input) {
+        input.addEventListener('change', render);
+      });
+      minus.addEventListener('click', function () {
+        qty = Math.max(1, qty - 1);
+        render();
+      });
+      plus.addEventListener('click', function () {
+        qty = qty + 1;
+        render();
+      });
+      pay.addEventListener('click', function () {
+        if (href) location.assign(href);
+      });
+
+      if (firstAvailable) firstAvailable.checked = true;
+      render();
+    }
+
+    if (!night) {
+      missing.hidden = false;
+    } else {
+      picker.hidden = false;
+      init();
+    }
+  </script>
+</Base>

@@ -1,0 +1,56 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="site-foot">
+  <div class="foot-in">
+    <span>MONACO Lounge · Av. Córdoba 5432, Palermo · CABA</span>
+    <span class="right">
+      <a href="/puerta/">Acceso de puerta</a>
+      <span class="dot-sep" aria-hidden="true">·</span>
+      <span>{year}</span>
+    </span>
+  </div>
+</footer>
+
+<style>
+  .site-foot {
+    border-top: 1px solid var(--line);
+    margin-top: 48px;
+  }
+  .foot-in {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 26px 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    align-items: center;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .foot-in .right {
+    margin-left: auto;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .foot-in a {
+    text-decoration: none;
+    padding: 6px 0;
+    display: inline-block;
+  }
+  .foot-in a:hover {
+    color: var(--gold-300);
+  }
+  .dot-sep {
+    color: var(--line-strong);
+  }
+  @media (max-width: 640px) {
+    .foot-in {
+      padding: 22px 20px;
+    }
+  }
+</style>
