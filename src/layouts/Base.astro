@@ -1,0 +1,27 @@
+---
+import '../styles/monaco.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  bodyClass?: string;
+}
+
+const { title, description, bodyClass = '' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0B0705" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="/brand/monaco-monogram.png" />
+  </head>
+  <body class={bodyClass}>
+    <a class="sr" href="#contenido">Ir al contenido</a>
+    <slot />
+  </body>
+</html>

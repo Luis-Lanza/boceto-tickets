@@ -1,0 +1,14 @@
+---
+interface Props {
+  size?: 'sm' | 'lg';
+  href?: string;
+  label?: string;
+}
+
+const { size = 'sm', href = '/', label = 'MONACO Lounge, inicio' } = Astro.props;
+---
+
+<a class:list={['lockup', size === 'lg' && 'lockup-lg']} href={href} aria-label={label}>
+  <img class="brand-img" src="/brand/monaco-monogram.png" alt="" width="98" height="132" />
+  <span class="wm"><b>MÓNACO</b><i>Lounge</i></span>
+</a>
