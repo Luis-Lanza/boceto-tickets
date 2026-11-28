@@ -22,13 +22,13 @@ S7 — Identidad del diseño aprobado: tokens de `design/system.md`, logo real d
 
 | ID | Spec | Ruta | Entrega | Commit |
 | --- | --- | --- | --- | --- |
-| T1 | S1, S7 | inline | Proyecto Astro, tokens, layout y componentes base (lockup, chip, botones) | `chore(app): scaffold astro con identidad monaco` |
-| T2 | S4, S5 | inline | Catálogo, órdenes, cargo 6%, check-in de un solo uso, store en localStorage, tests con `node --test` | `feat(domain): catalogo, ordenes y check-in de un solo uso` |
-| T3 | S4, S5 | inline | Landing con las 4 noches y pantalla de sección + cantidad | `feat(web): landing y seleccion de seccion` |
-| T4 | S5 | inline | Checkout con Mercado Pago simulado y entrada con QR real | `feat(web): checkout y entrada con QR` |
-| T5 | S5 | inline | Validador de puerta con estados válida / ya ingresó / no reconocida | `feat(web): validador de puerta` |
-| T6 | S6 | inline | Admin: tablero, noches y precios, ventas | `feat(admin): tablero, precios y ventas` |
-| T7 | S3 | inline | `astro build` verde, dev server levantado y accesible | `chore(app): build verificado` |
+| T1 | S1, S7 | inline | Proyecto Astro, tokens, layout y componentes base (lockup, chip, botones) | `c32ac55` |
+| T2 | S4, S5 | inline | Catálogo, órdenes, cargo 6%, check-in de un solo uso, store en localStorage, tests con `node --test` | `c32ac55` |
+| T3 | S4, S5 | delegado | Landing con las 4 noches y pantalla de sección + cantidad | `d54b0c1` |
+| T4 | S5 | delegado | Checkout con Mercado Pago y entrada con QR real | `d54b0c1` |
+| T5 | S5 | delegado | Validador de puerta con estados válida / ya ingresó / no reconocida | `d54b0c1` |
+| T6 | S6 | delegado | Admin: tablero, noches y precios, ventas | `d7b4fcc` |
+| T7 | S3 | inline | `astro build` verde, dev server levantado y accesible | verificado, sin commit propio |
 
 ## Log
 
@@ -39,3 +39,9 @@ L2 — Alcance decidido por el agente y sujeto a corrección: se implementan las
 L3 — El diseño aprobado vive en `design/entradas-simple/` y `design/admin-monaco/`, con `design/system.md` como fuente de tokens. Los artboards son la referencia de estructura y copy; la app los reproduce sin inventar secciones nuevas.
 
 L4 — Datos semilla fijados con el cliente en el boceto: precios de referencia $12.000 / $22.000 / $34.000 (sábado $14.000 / $26.000 / $38.000), cargo 6%, tope 6 por compra, cupos 320 / 120 / 60 por noche.
+
+L5 — Cierre con evidencia: `astro build` genera 8 rutas y `node --test test/` da 10/10. Verificación end-to-end en Chromium por CDP sobre el server de desarrollo: comprar 2 VIP elige sección y cantidad y muestra $46.640; el checkout crea la orden aprobada y navega a `/entrada/?o=MN-8033` con QR; la puerta acepta un segundo ticket de la noche activa (sábado) como «Entrada válida» y el mismo código por segunda vez responde «Ya ingresó · PRIMER INGRESO 19:20»; el admin muestra la compradora y el token en Ventas y el tablero pasa de 425 a 426 vendidas.
+
+L6 — Decisión: las órdenes sembradas se atan a la noche en curso y no a un día fijo del calendario, porque si la demo corre un sábado el panel de Ventas arrancaba vacío. Los totales por noche del boceto se mantienen exactos porque `soldBase` descuenta lo sembrado.
+
+L7 — El servidor de desarrollo queda en el puerto 4455, porque el 4321 ya lo ocupa otro proyecto de la máquina. El estado de la demo vive en `localStorage` del navegador (`monaco.catalog.v1`).
