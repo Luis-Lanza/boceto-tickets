@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { u } from '../../lib/url';
 ---
 
 <Base
@@ -8,7 +9,7 @@ import Base from '../../layouts/Base.astro';
 >
   <header class="bar">
     <span class="lockup">
-      <img class="brand-img" src="/brand/monaco-monogram.png" alt="" width="98" height="132" />
+      <img class="brand-img" src={u('/brand/monaco-monogram.png')} alt="" width="98" height="132" />
       <span class="wm"><b>MÓNACO</b><i>LOUNGE</i></span>
     </span>
     <span class="avatar" aria-hidden="true">P1</span>
@@ -93,7 +94,7 @@ import Base from '../../layouts/Base.astro';
         <div><dt>Ingresos registrados</dt><dd data-entered>—</dd></div>
         <div><dt>Entradas vendidas</dt><dd data-sold>—</dd></div>
       </dl>
-      <a class="back-link" href="/">Volver al sitio</a>
+      <a class="back-link" href={u('/')}>Volver al sitio</a>
     </section>
   </main>
 

@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import AdminShell from '../../../components/admin/AdminShell.astro';
+import { u } from '../../../lib/url';
 ---
 
 <Base
@@ -637,6 +638,7 @@ import AdminShell from '../../../components/admin/AdminShell.astro';
     import { load, update, formatMoney, formatHour, ordersOf } from '../../../lib/store.ts';
     import { activeNight } from '../../../lib/catalog.ts';
     import { availableFor, createOrder, quote, refundOrder, revenueFor, soldTotal } from '../../../lib/orders.ts';
+    import { u } from '../../../lib/url.ts';
 
     let catalog = load();
     let night = activeNight(catalog.nights);
@@ -869,7 +871,7 @@ import AdminShell from '../../../components/admin/AdminShell.astro';
       const actionBox = el('div', 'v-actions');
 
       const view = el('a', 'v-icon-btn');
-      view.href = '/entrada/?o=' + encodeURIComponent(order.token);
+      view.href = u('/entrada/?o=' + encodeURIComponent(order.token));
       view.setAttribute('aria-label', 'Ver la entrada ' + order.token + ' de ' + order.buyer.name);
       view.innerHTML =
         '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.4" stroke="currentColor"/><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8Z" stroke="currentColor"/></svg>';

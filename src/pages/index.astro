@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Lockup from '../components/Lockup.astro';
 import SiteFooter from '../components/public/SiteFooter.astro';
+import { u } from '../lib/url';
 ---
 
 <Base
@@ -28,7 +29,7 @@ import SiteFooter from '../components/public/SiteFooter.astro';
 
         <div class="brandmark">
           <h1 id="h1">
-            <img class="hero-logo" src="/brand/monaco-monogram.png" alt="" width="98" height="132" />
+            <img class="hero-logo" src={u('/brand/monaco-monogram.png')} alt="" width="98" height="132" />
             <b class="wm-word">MÓNACO</b>
             <span class="wm-lounge">Lounge</span>
           </h1>
@@ -85,7 +86,7 @@ import SiteFooter from '../components/public/SiteFooter.astro';
 
   <template id="tpl-night">
     <li>
-      <a class="night" href="/compra/">
+      <a class="night" href={u('/compra/')}>
         <span class="top">
           <span class="day" data-day>00</span>
           <span class="dow"><span data-dow>—</span><span data-mon>—</span></span>
@@ -592,6 +593,7 @@ import SiteFooter from '../components/public/SiteFooter.astro';
     import { load, formatMoney } from '../lib/store.ts';
     import { availableFor, capacityTotal, soldTotal } from '../lib/orders.ts';
     import { labelOf } from '../lib/catalog.ts';
+    import { u } from '../lib/url.ts';
 
     const catalog = load();
     const list = document.getElementById('nights');
@@ -682,7 +684,7 @@ import SiteFooter from '../components/public/SiteFooter.astro';
         fillCard(node, night, remaining, sold, capacity);
         if (open) {
           const link = node.querySelector('a.night');
-          if (link) link.href = '/compra/?noche=' + encodeURIComponent(night.id);
+          if (link) link.href = u('/compra/?noche=' + encodeURIComponent(night.id));
           const priceEl = node.querySelector('[data-from]');
           if (priceEl) priceEl.textContent = formatMoney(from);
         } else {

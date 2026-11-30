@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { u } from '../../lib/url';
 ---
 
 <Base
@@ -7,13 +8,13 @@ import Base from '../../layouts/Base.astro';
   description="Tu entrada con código QR para la noche de MONACO. Se escanea una sola vez en la puerta."
 >
   <header class="bar">
-    <a class="icon-btn" href="/" aria-label="Volver al inicio">
+    <a class="icon-btn" href={u('/')} aria-label="Volver al inicio">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
         <path d="M15 18l-6-6 6-6"></path>
       </svg>
     </a>
     <span class="lockup">
-      <img class="brand-img" src="/brand/monaco-monogram.png" alt="" width="98" height="132" />
+      <img class="brand-img" src={u('/brand/monaco-monogram.png')} alt="" width="98" height="132" />
     </span>
     <span class="bar-title"><b id="bar-title">Tu entrada</b> <span id="bar-sub">—</span></span>
   </header>
@@ -30,8 +31,8 @@ import Base from '../../layouts/Base.astro';
         mail o volvé a empezar la compra.
       </p>
       <div class="missing-actions">
-        <a class="btn btn-primary" href="/">Volver al inicio</a>
-        <a class="btn" href="/#noches">Ver las noches</a>
+        <a class="btn btn-primary" href={u('/')}>Volver al inicio</a>
+        <a class="btn" href={u('/#noches')}>Ver las noches</a>
       </div>
     </section>
 
@@ -51,7 +52,7 @@ import Base from '../../layouts/Base.astro';
           <div>
             <p class="k">
               <span class="ticket-lockup">
-                <img class="ticket-logo" src="/brand/monaco-monogram.png" alt="" width="98" height="132" />
+                <img class="ticket-logo" src={u('/brand/monaco-monogram.png')} alt="" width="98" height="132" />
                 <span class="ticket-wm"><b>MÓNACO</b><i>LOUNGE</i></span>
               </span>
               <span class="night" data-night>—</span>
@@ -105,7 +106,7 @@ import Base from '../../layouts/Base.astro';
           </svg>
           Imprimir entrada
         </button>
-        <a class="btn btn-lg" href="/">
+        <a class="btn btn-lg" href={u('/')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
             <path d="M3 11l9-8 9 8"></path>
             <path d="M5 10v10h14V10"></path>
@@ -631,7 +632,7 @@ import Base from '../../layouts/Base.astro';
 
       const frame = document.getElementById('qr-frame');
       frame.setAttribute('aria-label', 'Código QR de la entrada ' + order.token);
-      const target = new URL('/puerta/?o=' + encodeURIComponent(order.token), location.origin).href;
+      const target = new URL(u('/puerta/?o=' + encodeURIComponent(order.token)), location.origin).href;
 
       function paintQr(svg) {
         frame.innerHTML = svg;

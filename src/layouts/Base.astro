@@ -1,5 +1,6 @@
 ---
 import '../styles/monaco.css';
+import { u } from '../lib/url';
 
 interface Props {
   title: string;
@@ -18,7 +19,7 @@ const { title, description, bodyClass = '' } = Astro.props;
     <meta name="theme-color" content="#0B0705" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <link rel="icon" href="/brand/monaco-monogram.png" />
+    <link rel="icon" href={u('/brand/monaco-monogram.png')} />
   </head>
   <body class={bodyClass}>
     <a class="sr" href="#contenido">Ir al contenido</a>

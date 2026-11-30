@@ -1,5 +1,6 @@
 ---
 import Lockup from '../Lockup.astro';
+import { u } from '../../lib/url';
 
 interface Props {
   active: 'tablero' | 'noches' | 'ventas';
@@ -11,12 +12,12 @@ const { active } = Astro.props;
 <div class="adm">
   <aside class="adm-side" aria-label="Navegación del panel">
     <div class="adm-side-top">
-      <Lockup href="/admin/" label="MONACO Lounge, inicio del panel" />
+      <Lockup href={u('/admin/')} label="MONACO Lounge, inicio del panel" />
       <p class="adm-tag"><span class="adm-tag-dot" aria-hidden="true"></span>Panel de administración</p>
     </div>
 
     <nav class="adm-nav" aria-label="Secciones del panel">
-      <a class="adm-nav-link" href="/admin/" aria-current={active === 'tablero' ? 'page' : undefined}>
+      <a class="adm-nav-link" href={u('/admin/')} aria-current={active === 'tablero' ? 'page' : undefined}>
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <rect x="1.5" y="1.5" width="5" height="5" stroke="currentColor"></rect>
           <rect x="9.5" y="1.5" width="5" height="5" stroke="currentColor"></rect>
@@ -26,7 +27,7 @@ const { active } = Astro.props;
         Tablero
       </a>
 
-      <a class="adm-nav-link" href="/admin/noches/" aria-current={active === 'noches' ? 'page' : undefined}>
+      <a class="adm-nav-link" href={u('/admin/noches/')} aria-current={active === 'noches' ? 'page' : undefined}>
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <rect x="1.5" y="3" width="13" height="10" stroke="currentColor"></rect>
           <path d="M1.5 6.5h13M5 3v10M8.5 3v10" stroke="currentColor" opacity=".5"></path>
@@ -34,14 +35,14 @@ const { active } = Astro.props;
         Noches y precios
       </a>
 
-      <a class="adm-nav-link" href="/admin/ventas/" aria-current={active === 'ventas' ? 'page' : undefined}>
+      <a class="adm-nav-link" href={u('/admin/ventas/')} aria-current={active === 'ventas' ? 'page' : undefined}>
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M2 12.5V9M6 12.5V6M10 12.5V3.5M14 12.5h-13" stroke="currentColor"></path>
         </svg>
         Ventas <span class="adm-count" data-count="ventas">—</span><span class="sr"> órdenes de la noche</span>
       </a>
 
-      <a class="adm-nav-link" href="/puerta/">
+      <a class="adm-nav-link" href={u('/puerta/')}>
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <rect x="1.5" y="2.5" width="9" height="11" stroke="currentColor"></rect>
           <path d="M11 5.5h1.6L15 8v5.5h-4" stroke="currentColor"></path>

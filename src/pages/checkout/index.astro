@@ -2,13 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import PublicTopBar from '../../components/public/PublicTopBar.astro';
 import SiteFooter from '../../components/public/SiteFooter.astro';
+import { u } from '../../lib/url';
 ---
 
 <Base
   title="MONACO — Pago de entradas"
   description="Completá tus datos y pagá con Mercado Pago o tarjeta. La entrada con QR se genera al instante."
 >
-  <PublicTopBar step={3} backHref="/compra/" backLabel="Cambiar sección" />
+  <PublicTopBar step={3} backHref={u('/compra/')} backLabel="Cambiar sección" />
 
   <main id="contenido" class="shell">
     <noscript>
@@ -18,7 +19,7 @@ import SiteFooter from '../../components/public/SiteFooter.astro';
     <section class="missing" id="missing" aria-labelledby="missing-h" hidden>
       <h1 id="missing-h">No pudimos recuperar tu selección</h1>
       <p id="missing-text">El enlace no trae una noche, una sección y una cantidad válidas. Empezá de nuevo desde la cartelera.</p>
-      <a class="btn btn-primary" href="/">Ver las noches</a>
+      <a class="btn btn-primary" href={u('/')}>Ver las noches</a>
     </section>
 
     <div id="checkout" hidden>
@@ -67,13 +68,6 @@ import SiteFooter from '../../components/public/SiteFooter.astro';
                 <span class="method-body">
                   <span class="method-name">Mercado Pago</span>
                   <span class="method-note">Dinero en cuenta, tarjeta o Rapipago.</span>
-                </span>
-              </label>
-              <label class="method">
-                <input type="radio" name="metodo" value="card" />
-                <span class="method-body">
-                  <span class="method-name">Tarjeta de crédito o débito</span>
-                  <span class="method-note">Hasta 3 cuotas sin interés. El cobro lo procesa Mercado Pago.</span>
                 </span>
               </label>
             </div>
@@ -663,7 +657,7 @@ import SiteFooter from '../../components/public/SiteFooter.astro';
             return;
           }
 
-          location.assign('/entrada/?o=' + encodeURIComponent(created.token));
+          location.assign(u('/entrada/?o=' + encodeURIComponent(created.token)));
         }, 700);
       });
     }

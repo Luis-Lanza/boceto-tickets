@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import AdminShell from '../../components/admin/AdminShell.astro';
+import { u } from '../../lib/url';
 ---
 
 <Base
@@ -24,8 +25,8 @@ import AdminShell from '../../components/admin/AdminShell.astro';
         </p>
       </div>
       <div class="adm-head-actions">
-        <a class="btn btn-primary" href="/admin/ventas/#vender">Vender en puerta</a>
-        <a class="btn" href="/admin/noches/">Noches y precios</a>
+        <a class="btn btn-primary" href={u('/admin/ventas/#vender')}>Vender en puerta</a>
+        <a class="btn" href={u('/admin/noches/')}>Noches y precios</a>
       </div>
     </div>
 

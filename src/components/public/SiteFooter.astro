@@ -1,4 +1,6 @@
 ---
+import { u } from '../../lib/url';
+
 const year = new Date().getFullYear();
 ---
 
@@ -6,7 +8,7 @@ const year = new Date().getFullYear();
   <div class="foot-in">
     <span>MONACO Lounge · Av. Córdoba 5432, Palermo · CABA</span>
     <span class="right">
-      <a href="/puerta/">Acceso de puerta</a>
+      <a href={u('/puerta/')}>Acceso de puerta</a>
       <span class="dot-sep" aria-hidden="true">·</span>
       <span>{year}</span>
     </span>

@@ -2,13 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import PublicTopBar from '../../components/public/PublicTopBar.astro';
 import SiteFooter from '../../components/public/SiteFooter.astro';
+import { u } from '../../lib/url';
 ---
 
 <Base
   title="MONACO — Elegí tu sección"
   description="Elegí la sección y la cantidad de entradas. El cargo por servicio es del 6% y se muestra antes de pagar."
 >
-  <PublicTopBar step={2} backHref="/" backLabel="Cambiar noche" />
+  <PublicTopBar step={2} backHref={u('/')} backLabel="Cambiar noche" />
 
   <main id="contenido" class="shell">
     <noscript>
@@ -18,7 +19,7 @@ import SiteFooter from '../../components/public/SiteFooter.astro';
     <section class="missing" id="missing" aria-labelledby="missing-h" hidden>
       <h1 id="missing-h">No encontramos esa noche</h1>
       <p>El enlace no trae una noche de esta semana. Elegí una desde la cartelera.</p>
-      <a class="btn btn-primary" href="/">Ver las noches</a>
+      <a class="btn btn-primary" href={u('/')}>Ver las noches</a>
     </section>
 
     <div id="picker" hidden>
@@ -735,12 +736,12 @@ import SiteFooter from '../../components/public/SiteFooter.astro';
           lFee.textContent = formatMoney(priced.fee);
           lTotal.textContent = formatMoney(priced.total);
           href =
-            '/checkout/?noche=' +
-            encodeURIComponent(nightId) +
-            '&seccion=' +
-            encodeURIComponent(section.id) +
-            '&cant=' +
-            qty;
+            u('/checkout/?noche=' +
+              encodeURIComponent(nightId) +
+              '&seccion=' +
+              encodeURIComponent(section.id) +
+              '&cant=' +
+              qty);
           pay.disabled = false;
           payLabel.textContent = 'Ir a pagar';
         } else {
