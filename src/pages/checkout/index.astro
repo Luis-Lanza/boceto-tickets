@@ -446,6 +446,7 @@ import { u } from '../../lib/url';
     import { load, findNight, formatMoney, update } from '../../lib/store.ts';
     import { availableFor, approveOrder, createOrder, quote } from '../../lib/orders.ts';
     import { labelOf } from '../../lib/catalog.ts';
+    import { u } from '../../lib/url.ts';
 
     const params = new URLSearchParams(location.search);
     const nightId = params.get('noche') || '';
@@ -486,7 +487,7 @@ import { u } from '../../lib/url';
       document.title = 'MONACO — Pago · ' + night.name + ' ' + labelOf(date);
       document.querySelector('.back').setAttribute(
         'href',
-        '/compra/?noche=' + encodeURIComponent(nightId)
+        u('/compra/?noche=' + encodeURIComponent(nightId))
       );
       document.querySelector('[data-cal-day]').textContent = String(date.getDate()).padStart(2, '0');
       document.querySelector('[data-cal-month]').textContent = month.slice(0, 3).toUpperCase();
@@ -674,7 +675,7 @@ import { u } from '../../lib/url';
         'De ' + section.name + ' quedan ' + available + ' de las ' + requested + ' que pediste. Elegí otra cantidad.';
       const back = document.querySelector('.missing .btn');
       if (back) {
-        back.setAttribute('href', '/compra/?noche=' + encodeURIComponent(nightId));
+        back.setAttribute('href', u('/compra/?noche=' + encodeURIComponent(nightId)));
         back.textContent = 'Volver a la sección';
       }
       missing.hidden = false;
